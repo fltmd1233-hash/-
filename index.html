@@ -364,7 +364,7 @@
         <div id="auth-logged-in-box" class="hidden space-y-2 text-xs">
           <div class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-medium">로그인 중: <span id="auth-user-email"></span></div>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="pullAllFromCloud()" class="py-2 rounded-xl bg-[#2563EB] text-white font-semibold">불러오기</button>
+            <button onclick="pullAllFromCloud(false, true)" class="py-2 rounded-xl bg-[#2563EB] text-white font-semibold">불러오기</button>
             <button onclick="handleSignOut()" class="py-2 rounded-xl bg-[#F5F6F8] border text-red-600 font-semibold">로그아웃</button>
           </div>
         </div>
@@ -468,7 +468,21 @@
     function formatMinutesShort(sec) { const m = Math.floor(sec/60); return m < 60 ? `${m}분` : `${Math.floor(m/60)}시간 ${m%60}분`; }
     function formatClock(sec) { const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60; return h > 0 ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
     let toastTimeout = null;
-    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0','pointer-events-none'); t.classList.add('opacity-100'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => t.classList.add('opacity-0','pointer-events-none'), 2200); }
+    let lastPulledUserId = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      clearTimeout(toastTimeout);
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      t.classList.add('opacity-100');
+      t.style.opacity = '1';
+      toastTimeout = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0', 'pointer-events-none');
+        t.style.opacity = '0';
+      }, 2200);
+    }
     function openConfirmModal(title, msg, fn) { document.getElementById('modal-title').textContent = title; document.getElementById('modal-message').textContent = msg; confirmModalAction = fn; document.getElementById('confirm-modal').classList.remove('hidden'); }
     function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); confirmModalAction = null; }
     document.getElementById('modal-confirm-btn').addEventListener('click', () => { if (confirmModalAction) confirmModalAction(); closeConfirmModal(); });
@@ -536,7 +550,7 @@
     function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
     async function handleSignIn() { const sb = getSupabaseClient(); if (!sb) return showToast('anon key를 먼저 저장하세요.'); const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('auth-email').value.trim(), password: document.getElementById('auth-password').value }); if (error) return showToast(error.message); closeAuthModal(); showToast('로그인 완료!'); }
     async function handleSignUp() { const sb = getSupabaseClient(); if (!sb) return showToast('anon key를 먼저 저장하세요.'); const email = document.getElementById('auth-email').value.trim(), password = document.getElementById('auth-password').value; const { error } = await sb.auth.signUp({ email, password }); if (error) return showToast(error.message); showToast('회원가입 요청 완료!'); }
-    async function handleSignOut() { const sb = getSupabaseClient(); if (sb) await sb.auth.signOut(); supabaseUser = null; updateAuthUI(); closeAuthModal(); }
+    async function handleSignOut() { const sb = getSupabaseClient(); if (sb) await sb.auth.signOut(); supabaseUser = null; lastPulledUserId = null; updateAuthUI(); closeAuthModal(); }
     function scheduleSync(kind) {
       const sb = getSupabaseClient(); if (!sb || !supabaseUser) return;
       clearTimeout(syncTimers[kind]);
@@ -546,8 +560,10 @@
         if (kind === 'pet') await sb.from('user_pet_state').upsert({ user_id: supabaseUser.id, payload: petState, updated_at: new Date().toISOString() });
       }, 600);
     }
-    async function pullAllFromCloud(silent = false) {
+    async function pullAllFromCloud(silent = false, force = false) {
       const sb = getSupabaseClient(); if (!sb || !supabaseUser) return;
+      if (!force && silent && lastPulledUserId === supabaseUser.id) return;
+      lastPulledUserId = supabaseUser.id;
       const [wRes, lRes, pRes] = await Promise.all([
         sb.from('user_words').select('payload').eq('user_id', supabaseUser.id).maybeSingle(),
         sb.from('user_study_logs').select('payload').eq('user_id', supabaseUser.id).maybeSingle(),
@@ -556,7 +572,8 @@
       if (wRes.data?.payload) { wordsZh = wRes.data.payload.zh || wordsZh; wordsEn = wRes.data.payload.en || wordsEn; wordsKo = wRes.data.payload.ko || wordsKo; words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh; }
       if (lRes.data?.payload) logs = lRes.data.payload;
       if (pRes.data?.payload) petState = { ...petState, ...pRes.data.payload };
-      renderAll(); if (!silent) showToast('클라우드 동기화 완료');
+      renderAll();
+      if (!silent) showToast('클라우드 동기화 완료');
     }
 
     function switchTab(tab) {
