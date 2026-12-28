@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>단어천재! 커뮤니티 (비밀번호 등록/수정/삭제 연동)</title>
+  <title>단어천재! 완성형 (학습 + 펫 + 타이머 + 커뮤니티 비번연동)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --bg: #f5f7fb;
       --card: #ffffff;
-      --text: #1f2430;
+      --text: #1c2230;
       --muted: #667085;
       --primary: #4f46e5;
+      --primary-soft: #eef2ff;
       --danger: #dc2626;
+      --ok: #059669;
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; }
@@ -23,178 +25,255 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
+    .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 72px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 24px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 600; cursor: pointer;
     }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      margin-bottom: 8px;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 14px; font-family: inherit; margin-bottom: 8px;
     }
-    textarea { min-height: 90px; resize: vertical; }
+    textarea { min-height: 88px; resize: vertical; }
     button {
-      padding: 9px 14px;
-      border: 0;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
+      padding: 9px 14px; border: 0; border-radius: 9px; font-size: 14px;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
     }
     button.secondary { background: #e5e7eb; color: var(--text); }
     button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--ok); color: #fff; }
+    .bar-wrap { background: #e5e7eb; border-radius: 999px; height: 10px; overflow: hidden; margin: 6px 0 10px; }
+    .bar { height: 100%; background: var(--primary); transition: width .25s ease; }
     .status {
-      font-size: 13px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-top: 8px;
-      background: #eef2ff;
-      color: #3730a3;
-      display: none;
+      font-size: 13px; padding: 8px 11px; border-radius: 8px; margin-top: 8px;
+      background: var(--primary-soft); color: #3730a3; display: none;
     }
     .status.error { background: #fef2f2; color: #b91c1c; }
-    .post {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      margin-top: 14px;
-    }
-    .post:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
-    .post-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
-    .post-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .post-body { white-space: pre-wrap; margin-bottom: 10px; font-size: 14px; }
+    .item { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .item:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .chart { display: flex; align-items: flex-end; gap: 8px; height: 130px; padding-top: 12px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+    .chart-bar { width: 100%; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 4px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>단어천재! 커뮤니티</h1>
-    <p class="sub">비밀번호 등록 · 본인/비밀번호 수정 · 삭제 RPC 연동 버전</p>
-
-    <!-- Supabase 설정 -->
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-        <strong>Supabase 연결 설정</strong>
-        <button class="secondary" type="button" onclick="saveConfig()">설정 저장 및 연결</button>
+    <header>
+      <div>
+        <h1>단어천재!</h1>
+        <div class="muted">단어장 · SRS 복습 · 타이머 · 펫 · 커뮤니티(비번 등록/수정/삭제)</div>
       </div>
-      <input id="sb-url" type="text" placeholder="Supabase URL" value="https://spbbntlesikiekbebcfm.supabase.co" />
-      <input id="sb-key" type="password" placeholder="Supabase anon key를 붙여 넣으세요" />
-      <div id="cfg-status" class="status"></div>
+      <div class="row">
+        <button class="secondary" type="button" onclick="syncCloud(true)">클라우드 동기화</button>
+      </div>
+    </header>
+
+    <!-- 연결 & 로그인 -->
+    <div class="grid-2">
+      <div class="card">
+        <strong>Supabase 연결</strong>
+        <input id="sb-url" type="text" value="https://spbbntlesikiekbebcfm.supabase.co" placeholder="Supabase URL" style="margin-top:8px;" />
+        <input id="sb-key" type="password" placeholder="anon / publishable 키 입력" />
+        <button class="secondary" type="button" onclick="saveSupabaseConfig()">연결 저장</button>
+        <div id="cfg-status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <strong>계정 로그인</strong>
+        <div id="auth-logged-out" style="margin-top:8px;">
+          <input id="auth-email" type="email" placeholder="이메일" />
+          <input id="auth-password" type="password" placeholder="비밀번호" />
+          <div class="row">
+            <button type="button" onclick="signIn()">로그인</button>
+            <button class="secondary" type="button" onclick="signUp()">회원가입</button>
+          </div>
+        </div>
+        <div id="auth-logged-in" class="hidden" style="margin-top:8px;">
+          <div class="row" style="justify-content:space-between;">
+            <span id="auth-user-label"></span>
+            <button class="secondary" type="button" onclick="signOut()">로그아웃</button>
+          </div>
+        </div>
+        <div id="auth-status" class="status"></div>
+      </div>
     </div>
 
-    <!-- 로그인 영역 -->
-    <div class="card" id="auth-card">
-      <strong>로그인 / 회원가입</strong>
-      <div id="logged-out-ui" style="margin-top:8px;">
-        <input id="auth-email" type="email" placeholder="이메일" />
-        <input id="auth-password" type="password" placeholder="비밀번호 (6자 이상)" />
+    <!-- 탭 메뉴 -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="words" onclick="switchTab('words')">단어장 / SRS</button>
+      <button class="tab-btn" data-tab="timer" onclick="switchTab('timer')">타이머 / 통계</button>
+      <button class="tab-btn" data-tab="pet" onclick="switchTab('pet')">펫 상태</button>
+      <button class="tab-btn" data-tab="community" onclick="switchTab('community')">커뮤니티</button>
+    </div>
+
+    <!-- 1. 단어장 / SRS -->
+    <section id="tab-words">
+      <div class="card">
+        <strong>새 단어 추가</strong>
+        <div class="row" style="margin-top:8px;">
+          <select id="word-lang" style="max-width:140px; margin-bottom:0;">
+            <option value="zh">중국어</option>
+            <option value="en">영어</option>
+            <option value="ko">한국어</option>
+          </select>
+          <input id="word-term" type="text" placeholder="단어/표현" style="flex:1; min-width:140px; margin-bottom:0;" />
+          <input id="word-meaning" type="text" placeholder="뜻/발음" style="flex:1; min-width:140px; margin-bottom:0;" />
+          <button type="button" onclick="addWord()">추가</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong>내 단어장 (<span id="word-count">0</span>)</strong>
+          <button class="ok" type="button" onclick="startReview()">복습 퀴즈</button>
+        </div>
+        <div id="review-box" class="card hidden" style="background:#f8fafc;"></div>
+        <div id="word-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. 타이머 / 통계 -->
+    <section id="tab-timer" class="hidden">
+      <div class="card">
+        <strong>학습 타이머 (스톱워치)</strong>
+        <div style="font-size:36px; font-weight:800; margin:10px 0;" id="timer-display">00:00:00</div>
         <div class="row">
-          <button type="button" onclick="signIn()">로그인</button>
-          <button class="secondary" type="button" onclick="signUp()">회원가입</button>
+          <button type="button" onclick="startTimer()">시작</button>
+          <button class="secondary" type="button" onclick="pauseTimer()">일시정지</button>
+          <button class="ok" type="button" onclick="saveStudySession()">기록 저장</button>
+        </div>
+        <div id="timer-status" class="status"></div>
+      </div>
+      <div class="card">
+        <strong>최근 7일 공부 시간 (분)</strong>
+        <div class="chart" id="weekly-chart"></div>
+      </div>
+    </section>
+
+    <!-- 3. 펫 상태 -->
+    <section id="tab-pet" class="hidden">
+      <div class="card">
+        <strong>내 펫 (<span id="pet-level">Lv.1</span>)</strong>
+        <div class="muted" style="margin-top:4px;">배부름</div>
+        <div class="bar-wrap"><div class="bar" id="pet-hunger-bar" style="width:70%;"></div></div>
+        <div class="muted">기분</div>
+        <div class="bar-wrap"><div class="bar" id="pet-mood-bar" style="width:70%;"></div></div>
+        <div class="muted">경험치</div>
+        <div class="bar-wrap"><div class="bar" id="pet-exp-bar" style="width:20%;"></div></div>
+        <div class="row">
+          <button type="button" onclick="feedPet()">먹이주기 (+15)</button>
+          <button class="secondary" type="button" onclick="playPet()">놀아주기 (+15)</button>
         </div>
       </div>
-      <div id="logged-in-ui" class="hidden" style="margin-top:8px;">
-        <div class="row" style="justify-content:space-between;">
-          <span id="user-label"></span>
-          <button class="secondary" type="button" onclick="signOut()">로그아웃</button>
+    </section>
+
+    <!-- 4. 커뮤니티 -->
+    <section id="tab-community" class="hidden">
+      <div class="card">
+        <strong>새 글 등록 (비밀번호 포함)</strong>
+        <div style="margin-top:8px;">
+          <select id="post-lang">
+            <option value="zh">중국어 (zh)</option>
+            <option value="en">영어 (en)</option>
+            <option value="ko">한국어 (ko)</option>
+          </select>
+          <input id="post-title" type="text" placeholder="제목" />
+          <textarea id="post-body" placeholder="내용을 입력하세요"></textarea>
+          <input id="post-pw" type="password" placeholder="수정/삭제용 비밀번호 (4자 이상)" />
+          <button type="button" onclick="createPost()">글 등록</button>
         </div>
+        <div id="write-status" class="status"></div>
       </div>
-      <div id="auth-status" class="status"></div>
-    </div>
-
-    <!-- 글 작성 -->
-    <div class="card">
-      <strong>새 글 등록 (비밀번호 포함)</strong>
-      <div style="margin-top:8px;">
-        <select id="post-lang">
-          <option value="zh">중국어 (zh)</option>
-          <option value="en">영어 (en)</option>
-          <option value="ko">한국어 (ko)</option>
-        </select>
-        <input id="post-title" type="text" placeholder="제목" />
-        <textarea id="post-body" placeholder="내용을 입력하세요"></textarea>
-        <input id="post-pw" type="password" placeholder="글 수정/삭제용 비밀번호 (4자 이상)" />
-        <button type="button" onclick="createPost()">글 등록</button>
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong>커뮤니티 목록</strong>
+          <button class="secondary" type="button" onclick="loadPosts()">새로고침</button>
+        </div>
+        <div id="post-list">연결 후 목록을 불러옵니다.</div>
+        <div id="list-status" class="status"></div>
       </div>
-      <div id="write-status" class="status"></div>
-    </div>
-
-    <!-- 목록 -->
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <strong>커뮤니티 글 목록</strong>
-        <button class="secondary" type="button" onclick="loadPosts()">새로고침</button>
-      </div>
-      <div id="post-list">연결 후 목록을 불러옵니다.</div>
-      <div id="list-status" class="status"></div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const LS_URL = "word_genius_sb_url";
-    const LS_KEY = "word_genius_sb_anon_key";
+    const LS_URL = "wg_sb_url";
+    const LS_KEY = "wg_sb_key";
+    const LS_WORDS = "wg_words_v1";
+    const LS_LOGS = "wg_logs_v1";
+    const LS_PET = "wg_pet_v1";
+
     let sb = null;
     let currentUser = null;
+    let words = JSON.parse(localStorage.getItem(LS_WORDS) || "[]");
+    let logs = JSON.parse(localStorage.getItem(LS_LOGS) || "{}");
+    let pet = JSON.parse(localStorage.getItem(LS_PET) || '{"hunger":70,"mood":70,"exp":20,"level":1}');
+    let timerSeconds = 0;
+    let timerInterval = null;
 
     function showStatus(id, msg, isError = false) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = msg;
       el.className = isError ? "status error" : "status";
       el.style.display = "block";
     }
 
-    function initSupabase() {
-      const url = document.getElementById("sb-url").value.trim();
-      const key = document.getElementById("sb-key").value.trim();
-      if (!url || !key) {
-        showStatus("cfg-status", "Supabase URL과 anon key를 모두 입력해 주세요.", true);
-        return false;
-      }
-      sb = window.supabase.createClient(url, key);
-      sb.auth.onAuthStateChange((_event, session) => {
-        currentUser = session?.user || null;
-        renderAuth();
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["words", "timer", "pet", "community"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
       });
-      sb.auth.getSession().then(({ data }) => {
-        currentUser = data?.session?.user || null;
-        renderAuth();
-        loadPosts();
-      });
-      showStatus("cfg-status", "Supabase 연결 완료");
-      return true;
+      if (tab === "community") loadPosts();
+      if (tab === "timer") renderWeeklyChart();
+      if (tab === "pet") renderPet();
     }
 
-    function saveConfig() {
+    function saveSupabaseConfig() {
       const url = document.getElementById("sb-url").value.trim();
       const key = document.getElementById("sb-key").value.trim();
+      if (!url || !key) return showStatus("cfg-status", "URL과 키를 모두 입력하세요.", true);
       localStorage.setItem(LS_URL, url);
       localStorage.setItem(LS_KEY, key);
       initSupabase();
     }
 
+    function initSupabase() {
+      const url = document.getElementById("sb-url").value.trim();
+      const key = document.getElementById("sb-key").value.trim();
+      if (!url || !key) return;
+      sb = window.supabase.createClient(url, key);
+      sb.auth.onAuthStateChange((_ev, session) => {
+        currentUser = session?.user || null;
+        renderAuth();
+        if (currentUser) syncCloud(false);
+      });
+      sb.auth.getSession().then(({ data }) => {
+        currentUser = data?.session?.user || null;
+        renderAuth();
+        if (currentUser) syncCloud(false);
+        loadPosts();
+      });
+      showStatus("cfg-status", "Supabase 연결됨");
+    }
+
     function renderAuth() {
-      const outEl = document.getElementById("logged-out-ui");
-      const inEl = document.getElementById("logged-in-ui");
+      const outEl = document.getElementById("auth-logged-out");
+      const inEl = document.getElementById("auth-logged-in");
       if (currentUser) {
         outEl.classList.add("hidden");
         inEl.classList.remove("hidden");
-        document.getElementById("user-label").textContent = `로그인됨: ${currentUser.email}`;
+        document.getElementById("auth-user-label").textContent = currentUser.email;
       } else {
         outEl.classList.remove("hidden");
         inEl.classList.add("hidden");
@@ -202,54 +281,200 @@
     }
 
     async function signIn() {
-      if (!sb) return showStatus("auth-status", "먼저 Supabase 설정을 저장하세요.", true);
+      if (!sb) return showStatus("auth-status", "먼저 Supabase를 연결하세요.", true);
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showStatus("auth-status", error.message, true);
       showStatus("auth-status", "로그인 성공");
-      loadPosts();
     }
 
     async function signUp() {
-      if (!sb) return showStatus("auth-status", "먼저 Supabase 설정을 저장하세요.", true);
+      if (!sb) return showStatus("auth-status", "먼저 Supabase를 연결하세요.", true);
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const { error } = await sb.auth.signUp({ email, password });
       if (error) return showStatus("auth-status", error.message, true);
-      showStatus("auth-status", "회원가입 요청 완료 (이메일 인증이 켜져 있으면 메일을 확인하세요.)");
+      showStatus("auth-status", "회원가입 완료 (메일 인증 설정 시 확인 필요)");
     }
 
     async function signOut() {
       if (!sb) return;
       await sb.auth.signOut();
-      showStatus("auth-status", "로그아웃 완료");
-      loadPosts();
+      showStatus("auth-status", "로그아웃됨");
+    }
+
+    async function syncCloud(pushFirst) {
+      localStorage.setItem(LS_WORDS, JSON.stringify(words));
+      localStorage.setItem(LS_LOGS, JSON.stringify(logs));
+      localStorage.setItem(LS_PET, JSON.stringify(pet));
+      if (!sb || !currentUser) return;
+
+      if (pushFirst) {
+        await Promise.all([
+          sb.from("user_words").upsert({ user_id: currentUser.id, payload: { items: words }, updated_at: new Date().toISOString() }),
+          sb.from("user_study_logs").upsert({ user_id: currentUser.id, payload: logs, updated_at: new Date().toISOString() }),
+          sb.from("user_pet_state").upsert({ user_id: currentUser.id, payload: pet, updated_at: new Date().toISOString() })
+        ]);
+      }
+
+      const [wRes, lRes, pRes] = await Promise.all([
+        sb.from("user_words").select("payload").eq("user_id", currentUser.id).maybeSingle(),
+        sb.from("user_study_logs").select("payload").eq("user_id", currentUser.id).maybeSingle(),
+        sb.from("user_pet_state").select("payload").eq("user_id", currentUser.id).maybeSingle()
+      ]);
+
+      if (wRes.data?.payload?.items) words = wRes.data.payload.items;
+      if (lRes.data?.payload && Object.keys(lRes.data.payload).length) logs = lRes.data.payload;
+      if (pRes.data?.payload && typeof pRes.data.payload.hunger === "number") pet = pRes.data.payload;
+
+      localStorage.setItem(LS_WORDS, JSON.stringify(words));
+      localStorage.setItem(LS_LOGS, JSON.stringify(logs));
+      localStorage.setItem(LS_PET, JSON.stringify(pet));
+      renderWords();
+      renderWeeklyChart();
+      renderPet();
+    }
+
+    function addWord() {
+      const lang = document.getElementById("word-lang").value;
+      const term = document.getElementById("word-term").value.trim();
+      const meaning = document.getElementById("word-meaning").value.trim();
+      if (!term || !meaning) return;
+      words.unshift({ id: Date.now(), lang, term, meaning, reps: 0 });
+      document.getElementById("word-term").value = "";
+      document.getElementById("word-meaning").value = "";
+      renderWords();
+      syncCloud(true);
+    }
+
+    function deleteWord(id) {
+      words = words.filter((w) => w.id !== id);
+      renderWords();
+      syncCloud(true);
+    }
+
+    function renderWords() {
+      document.getElementById("word-count").textContent = words.length;
+      const el = document.getElementById("word-list");
+      if (!words.length) return (el.innerHTML = "<p class='muted'>등록된 단어가 없습니다.</p>");
+      el.innerHTML = words.map((w) => `
+        <div class="item row" style="justify-content:space-between;">
+          <div><strong>[${escapeHtml(w.lang)}] ${escapeHtml(w.term)}</strong> — ${escapeHtml(w.meaning)} <span class="muted">(복습 ${w.reps || 0}회)</span></div>
+          <button class="secondary" type="button" onclick="deleteWord(${w.id})">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    function startReview() {
+      const box = document.getElementById("review-box");
+      if (!words.length) return;
+      const item = words[Math.floor(Math.random() * words.length)];
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div><strong>퀴즈:</strong> ${escapeHtml(item.term)}</div>
+        <div class="muted" id="review-ans" style="display:none; margin:6px 0;">정답: ${escapeHtml(item.meaning)}</div>
+        <div class="row" style="margin-top:8px;">
+          <button class="secondary" type="button" onclick="document.getElementById('review-ans').style.display='block'">정답 보기</button>
+          <button class="ok" type="button" onclick="markReviewed(${item.id})">암기 완료</button>
+        </div>
+      `;
+    }
+
+    function markReviewed(id) {
+      words = words.map((w) => (w.id === id ? { ...w, reps: (w.reps || 0) + 1 } : w));
+      pet.exp += 10;
+      if (pet.exp >= 100) { pet.level += 1; pet.exp -= 100; }
+      document.getElementById("review-box").classList.add("hidden");
+      renderWords();
+      renderPet();
+      syncCloud(true);
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        timerSeconds += 1;
+        const h = String(Math.floor(timerSeconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, "0");
+        const s = String(timerSeconds % 60).padStart(2, "0");
+        document.getElementById("timer-display").textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function saveStudySession() {
+      pauseTimer();
+      const mins = Math.max(1, Math.round(timerSeconds / 60));
+      const today = new Date().toISOString().slice(0, 10);
+      logs[today] = (logs[today] || 0) + mins;
+      timerSeconds = 0;
+      document.getElementById("timer-display").textContent = "00:00:00";
+      showStatus("timer-status", `${today} 기록에 ${mins}분 저장됨`);
+      renderWeeklyChart();
+      syncCloud(true);
+    }
+
+    function renderWeeklyChart() {
+      const el = document.getElementById("weekly-chart");
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const key = d.toISOString().slice(0, 10);
+        days.push({ label: key.slice(5), mins: logs[key] || 0 });
+      }
+      const maxVal = Math.max(30, ...days.map((d) => d.mins));
+      el.innerHTML = days.map((d) => {
+        const h = Math.max(6, Math.round((d.mins / maxVal) * 95));
+        return `<div class="chart-col"><div class="chart-bar" style="height:${h}px;"></div><span>${d.label}</span><span>${d.mins}m</span></div>`;
+      }).join("");
+    }
+
+    function renderPet() {
+      document.getElementById("pet-level").textContent = `Lv.${pet.level || 1}`;
+      document.getElementById("pet-hunger-bar").style.width = `${Math.min(100, Math.max(0, pet.hunger || 0))}%`;
+      document.getElementById("pet-mood-bar").style.width = `${Math.min(100, Math.max(0, pet.mood || 0))}%`;
+      document.getElementById("pet-exp-bar").style.width = `${Math.min(100, Math.max(0, pet.exp || 0))}%`;
+    }
+
+    function feedPet() {
+      pet.hunger = Math.min(100, (pet.hunger || 0) + 15);
+      pet.exp = (pet.exp || 0) + 10;
+      if (pet.exp >= 100) { pet.level += 1; pet.exp -= 100; }
+      renderPet();
+      syncCloud(true);
+    }
+
+    function playPet() {
+      pet.mood = Math.min(100, (pet.mood || 0) + 15);
+      pet.exp = (pet.exp || 0) + 10;
+      if (pet.exp >= 100) { pet.level += 1; pet.exp -= 100; }
+      renderPet();
+      syncCloud(true);
     }
 
     async function createPost() {
-      if (!sb) return showStatus("write-status", "먼저 Supabase 설정을 저장하세요.", true);
-      if (!currentUser) return showStatus("write-status", "로그인 후 글을 등록할 수 있습니다.", true);
+      if (!sb) return showStatus("write-status", "먼저 Supabase를 연결하세요.", true);
+      if (!currentUser) return showStatus("write-status", "로그인 후 글을 등록하세요.", true);
       const lang = document.getElementById("post-lang").value;
       const title = document.getElementById("post-title").value.trim();
       const body = document.getElementById("post-body").value.trim();
       const password = document.getElementById("post-pw").value;
-      if (!title || !body) return showStatus("write-status", "제목과 내용을 입력해 주세요.", true);
-      if (!password || password.trim().length < 4) return showStatus("write-status", "비밀번호는 4자 이상 입력해 주세요.", true);
+      if (!title || !body) return showStatus("write-status", "제목과 내용을 입력하세요.", true);
+      if (!password || password.trim().length < 4) return showStatus("write-status", "비밀번호는 4자 이상 입력하세요.", true);
 
       const { error } = await sb.rpc("create_post_with_password", {
-        p_title: title,
-        p_body: body,
-        p_lang: lang,
-        p_shared_words: [],
-        p_password: password
+        p_title: title, p_body: body, p_lang: lang, p_shared_words: [], p_password: password
       });
       if (error) return showStatus("write-status", error.message, true);
-
       document.getElementById("post-title").value = "";
       document.getElementById("post-body").value = "";
       document.getElementById("post-pw").value = "";
-      showStatus("write-status", "글이 등록되었습니다.");
+      showStatus("write-status", "등록되었습니다.");
       loadPosts();
     }
 
@@ -259,30 +484,19 @@
         .from("posts")
         .select("id, author_id, lang, title, body, created_at")
         .order("created_at", { ascending: false });
-
-      if (error) {
-        return showStatus("list-status", "불러오기 실패: " + error.message, true);
-      }
-
-      const listEl = document.getElementById("post-list");
-      if (!data || data.length === 0) {
-        listEl.innerHTML = "<p style='color:#667085;margin:0;'>아직 등록된 글이 없습니다.</p>";
-        return;
-      }
-
-      listEl.innerHTML = data.map((p) => {
+      if (error) return showStatus("list-status", "불러오기 실패: " + error.message, true);
+      const el = document.getElementById("post-list");
+      if (!data || !data.length) return (el.innerHTML = "<p class='muted'>등록된 글이 없습니다.</p>");
+      el.innerHTML = data.map((p) => {
         const isMine = currentUser && currentUser.id === p.author_id;
-        const safeTitle = escapeHtml(p.title);
-        const safeBody = escapeHtml(p.body);
-        const dateStr = new Date(p.created_at).toLocaleString("ko-KR");
         return `
-          <div class="post" id="post-${p.id}">
-            <div class="post-title">[${escapeHtml(p.lang)}] ${safeTitle}</div>
-            <div class="post-meta">${dateStr}${isMine ? " · 내가 쓴 글" : ""}</div>
-            <div class="post-body">${safeBody}</div>
+          <div class="item">
+            <div><strong>[${escapeHtml(p.lang)}] ${escapeHtml(p.title)}</strong></div>
+            <div class="muted">${new Date(p.created_at).toLocaleString("ko-KR")}${isMine ? " · 내 글" : ""}</div>
+            <div style="white-space:pre-wrap; margin:6px 0 8px;">${escapeHtml(p.body)}</div>
             <div class="row">
-              <button class="secondary" type="button" onclick="editPost('${p.id}', ${isMine ? 'true' : 'false'})">수정</button>
-              <button class="danger" type="button" onclick="deletePost('${p.id}', ${isMine ? 'true' : 'false'})">삭제</button>
+              <button class="secondary" type="button" onclick="editPost('${p.id}', ${isMine})">수정</button>
+              <button class="danger" type="button" onclick="deletePost('${p.id}', ${isMine})">삭제</button>
             </div>
           </div>
         `;
@@ -292,50 +506,33 @@
 
     async function editPost(postId, isMine) {
       if (!sb) return;
-      const newTitle = prompt("새 제목을 입력하세요:");
-      if (newTitle === null || !newTitle.trim()) return;
-      const newBody = prompt("새 내용을 입력하세요:");
-      if (newBody === null || !newBody.trim()) return;
-      const pw = isMine
-        ? (prompt("비밀번호 (작성자 본인은 비워 두고 확인 가능):") || null)
-        : prompt("글 등록 시 설정한 비밀번호를 입력하세요:");
+      const title = prompt("새 제목:");
+      if (!title || !title.trim()) return;
+      const body = prompt("새 내용:");
+      if (!body || !body.trim()) return;
+      const pw = isMine ? (prompt("비밀번호 (본인은 비워도 됨):") || null) : prompt("글 비밀번호:");
       if (!isMine && !pw) return;
-
       const { error } = await sb.rpc("update_post_with_password", {
-        p_post_id: postId,
-        p_title: newTitle.trim(),
-        p_body: newBody.trim(),
-        p_password: pw
+        p_post_id: postId, p_title: title.trim(), p_body: body.trim(), p_password: pw
       });
       if (error) return showStatus("list-status", "수정 실패: " + error.message, true);
-      showStatus("list-status", "수정되었습니다.");
       loadPosts();
     }
 
     async function deletePost(postId, isMine) {
       if (!sb) return;
-      if (!confirm("정말 삭제할까요?")) return;
-      const pw = isMine
-        ? (prompt("비밀번호 (작성자 본인은 비워 두고 확인 가능):") || null)
-        : prompt("글 등록 시 설정한 비밀번호를 입력하세요:");
+      if (!confirm("삭제할까요?")) return;
+      const pw = isMine ? (prompt("비밀번호 (본인은 비워도 됨):") || null) : prompt("글 비밀번호:");
       if (!isMine && !pw) return;
-
-      const { error } = await sb.rpc("delete_post_with_password", {
-        p_post_id: postId,
-        p_password: pw
-      });
+      const { error } = await sb.rpc("delete_post_with_password", { p_post_id: postId, p_password: pw });
       if (error) return showStatus("list-status", "삭제 실패: " + error.message, true);
-      showStatus("list-status", "삭제되었습니다.");
       loadPosts();
     }
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     (function boot() {
@@ -346,6 +543,9 @@
         document.getElementById("sb-key").value = savedKey;
         initSupabase();
       }
+      renderWords();
+      renderWeeklyChart();
+      renderPet();
     })();
   </script>
 </body>
