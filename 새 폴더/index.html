@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>단어천재! - 중국어 단어 암기 & 공부 타이머</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#DC2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="단어천재!" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23EF4444'/%3E%3Cstop offset='100%25' stop-color='%23B91C1C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='34' cy='58' r='4' fill='%23FDE047'/%3E%3Ccircle cx='146' cy='46' r='5' fill='%23FDE047'/%3E%3Ccircle cx='148' cy='118' r='3.5' fill='%23FEF08A'/%3E%3Ccircle cx='30' cy='128' r='3.5' fill='%23FEF08A'/%3E%3Ctext x='90' y='84' font-size='44' text-anchor='middle' fill='%23FFFBEB' stroke='%23991B1B' stroke-width='6' paint-order='stroke' font-family='sans-serif' font-weight='900'%3E%EB%8B%A8%EC%96%B4%3C/text%3E%3Ctext x='90' y='138' font-size='46' text-anchor='middle' fill='%23FEF08A' stroke='%23991B1B' stroke-width='6' paint-order='stroke' font-family='sans-serif' font-weight='900'%3E%EC%B2%9C%EC%9E%AC!%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/pinyin-pro"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+      background-color: #FFFFFF;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hanzi-font {
+      font-family: 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.25s ease-out;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes petIdleBob {
+      0%, 100% {
+        transform: translateY(0) scale(1, 1);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.04, 0.97);
+      }
+    }
+    @keyframes petJumpHappy {
+      0%, 100% {
+        transform: translateY(0) scale(1, 1);
+      }
+      25% {
+        transform: translateY(-14px) scale(0.95, 1.08);
+      }
+      55% {
+        transform: translateY(-2px) scale(1.08, 0.92);
+      }
+      75% {
+        transform: translateY(-8px) scale(0.98, 1.04);
+      }
+    }
+    @keyframes petEatWiggle {
+      0%, 100% {
+        transform: rotate(0deg) scale(1);
+      }
+      20% {
+        transform: rotate(-10deg) scale(1.06);
+      }
+      40% {
+        transform: rotate(10deg) scale(1.08);
+      }
+      60% {
+        transform: rotate(-8deg) scale(1.06);
+      }
+      80% {
+        transform: rotate(8deg) scale(1.04);
+      }
+    }
+    @keyframes petFloatEmoji {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 4px) scale(0.7);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -10px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -28px) scale(0.95);
+      }
+    }
+    @keyframes eyeBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(12deg); }
+    }
+    .anim-blink {
+      animation: eyeBlink 3.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+    .anim-tail {
+      animation: tailWag 2.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: left bottom;
+    }
+    .pet-idle {
+      animation: petIdleBob 1.9s ease-in-out infinite;
+      display: inline-block;
+    }
+    .pet-jump {
+      animation: petJumpHappy 0.65s ease-out;
+    }
+    .pet-eat {
+      animation: petEatWiggle 0.6s ease-in-out;
+    }
+    .pet-float-emoji {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      font-size: 1.2rem;
+      pointer-events: none;
+      animation: petFloatEmoji 0.85s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-[#111827] flex justify-center">
+  <div class="w-full max-w-md min-h-screen flex flex-col bg-white sm:border-x sm:border-[#E5E7EB] relative">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="header-lang-icon" class="w-8 h-8 rounded-xl bg-[#1F2937] text-white flex items-center justify-center font-bold text-sm hanzi-font shadow-sm shrink-0">
+            汉
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-app-title" class="text-[15px] font-bold tracking-tight text-[#111827] leading-tight truncate">한자링크</h1>
+            <p id="header-app-subtitle" class="text-[11px] text-gray-400 leading-tight truncate">중국어 단어 & 공부 타이머</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="header-study-badge" onclick="switchTab('timer')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F6F8] border border-[#E5E7EB] hover:bg-gray-100 transition text-xs font-medium text-[#1F2937] shrink-0">
+            <svg class="w-3.5 h-3.5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+            </svg>
+            <span>오늘 <strong id="header-today-time" class="tabular-nums font-semibold">0분</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mini-timer-bar" class="hidden px-4 py-2 bg-[#F5F6F8] border-t border-[#E5E7EB] flex items-center justify-between text-xs animate-fade-in">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('timer')">
+          <span id="mini-timer-dot" class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+          <span class="text-gray-500 font-medium" id="mini-timer-mode-label">집중 타이머</span>
+          <span id="mini-timer-display" class="font-bold text-[#111827] tabular-nums text-sm">25:00</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="mini-timer-toggle-btn" onclick="toggleTimer()" class="px-2.5 py-1 rounded-lg bg-[#1F2937] text-white font-medium hover:bg-black transition">
+            일시정지
+          </button>
+          <button onclick="switchTab('timer')" class="px-2 py-1 rounded-lg bg-white border border-[#E5E7EB] text-gray-600 hover:text-[#111827] transition">
+            열기
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 pt-4 pb-24 overflow-y-auto">
+      <section id="tab-words" class="space-y-4 animate-fade-in">
+        <div class="grid grid-cols-3 p-1 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB]">
+          <button id="lang-btn-zh" onclick="switchLanguage('zh')" class="py-1.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 bg-white text-[#111827] shadow-sm">
+            🇨🇳 중국어
+          </button>
+          <button id="lang-btn-en" onclick="switchLanguage('en')" class="py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]">
+            🇺🇸 영어
+          </button>
+          <button id="lang-btn-ko" onclick="switchLanguage('ko')" class="py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]">
+            🇰🇷 한국어
+          </button>
+        </div>
+
+        <div class="bg-[#F5F6F8] rounded-2xl p-4 border border-[#E5E7EB]">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-[#111827]">새 단어 추가</h2>
+            <span class="text-[11px] text-gray-500">앞글자(첫 글자) 기준으로 자동 묶기</span>
+          </div>
+          <form id="add-word-form" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                id="input-hanzi"
+                placeholder="한자 (예: 爱情)"
+                required
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm hanzi-font focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+              />
+              <input
+                type="text"
+                id="input-pinyin"
+                placeholder="병음 (선택, 예: àiqíng)"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+              />
+            </div>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="input-meaning"
+                placeholder="한국어 뜻 (예: 사랑)"
+                required
+                class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2.5 rounded-xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition whitespace-nowrap"
+              >
+                저장
+              </button>
+            </div>
+            <input
+              type="text"
+              id="input-note"
+              placeholder="비고 / 예문 (선택, 예: 주로 연인 사이에서 사용)"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+            />
+          </form>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input
+              type="text"
+              id="word-search-input"
+              placeholder="한자, 병음, 뜻으로 검색..."
+              class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+            />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5" id="word-filter-buttons">
+              <button data-filter="all" onclick="setWordFilter('all')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#1F2937] text-white">전체</button>
+              <button data-filter="due" onclick="setWordFilter('due')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">오늘 복습</button>
+              <button data-filter="review" onclick="setWordFilter('review')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">복습 필요</button>
+              <button data-filter="known" onclick="setWordFilter('known')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">외움</button>
+            </div>
+            <span id="word-count-label" class="text-xs text-gray-400 font-medium">총 0개</span>
+          </div>
+        </div>
+
+        <div id="word-list-container" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-hanzi" class="hidden space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#111827]">앞글자 묶기</h2>
+            <p class="text-xs text-gray-500 mt-0.5">단어의 첫 글자(앞글자) 기준으로만 가볍게 묶여요.</p>
+          </div>
+          <span id="hanzi-group-count" class="px-2.5 py-1 rounded-full bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600">0글자</span>
+        </div>
+
+        <div class="relative">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input
+            type="text"
+            id="hanzi-search-input"
+            placeholder="찾고 싶은 앞글자 입력 (예: 爱, 感, 好)"
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm hanzi-font focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition"
+          />
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-gray-400 px-0.5">
+          <span>2개 이상 묶인 앞글자가 먼저 표시됩니다</span>
+          <button onclick="toggleHanziOnlyMulti()" id="hanzi-multi-toggle" class="text-[#2563EB] font-medium hover:underline">
+            2개 이상만 보기
+          </button>
+        </div>
+
+        <div id="hanzi-groups-container" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-flashcard" class="hidden space-y-4 animate-fade-in">
+        <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="fc-scope-select" class="text-xs font-semibold text-gray-600">학습 범위</label>
+            <div class="flex items-center gap-2">
+              <button onclick="shuffleFlashcards()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-xs font-medium text-[#1F2937] hover:bg-gray-50 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+                </svg>
+                섞기
+              </button>
+            </div>
+          </div>
+          <select
+            id="fc-scope-select"
+            onchange="handleFlashcardScopeChange()"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-sm font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+          >
+            <option value="all">전체 단어</option>
+            <option value="review">복습 필요한 단어만</option>
+            <option value="known">외웠어요 폴더</option>
+          </select>
+        </div>
+
+        <div id="fc-progress-wrapper" class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span id="fc-progress-text" class="font-medium tabular-nums">1 / 5</span>
+            <span class="tabular-nums">오늘 학습한 카드 <strong id="fc-today-cards" class="text-[#111827]">0</strong>장</span>
+          </div>
+          <div class="w-full h-1.5 bg-[#F5F6F8] rounded-full overflow-hidden border border-[#E5E7EB]/60">
+            <div id="fc-progress-bar" class="h-full bg-[#2563EB] rounded-full transition-all duration-300" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <div id="fc-card-area" class="perspective-1000 h-80 w-full cursor-pointer select-none" onclick="flipCard()">
+          <div id="fc-card-inner" class="flip-card-inner">
+            <div class="flip-card-front bg-white border border-[#E5E7EB] shadow-sm flex flex-col items-center justify-center p-6 text-center">
+              <span id="fc-front-status" class="px-2.5 py-1 rounded-full text-[11px] font-medium mb-6 bg-[#F5F6F8] text-gray-500">복습 필요</span>
+              <div id="fc-front-hanzi" class="text-5xl font-bold text-[#111827] hanzi-font tracking-wider mb-4">爱情</div>
+              <p class="text-xs text-gray-400 mt-4">카드를 눌러 뜻과 연관 단어 확인</p>
+            </div>
+            <div class="flip-card-back bg-[#F5F6F8] border border-[#E5E7EB] shadow-sm flex flex-col items-center justify-between p-6 text-center overflow-y-auto">
+              <div class="w-full flex justify-between items-center text-[11px] text-gray-400">
+                <span class="hanzi-font font-medium text-gray-600" id="fc-back-hanzi-small">爱情</span>
+                <span>탭하여 앞면 보기</span>
+              </div>
+
+              <div class="my-auto py-2">
+                <div id="fc-back-pinyin" class="text-lg font-medium text-[#2563EB] mb-1">àiqíng</div>
+                <div id="fc-back-meaning" class="text-2xl font-bold text-[#111827]">사랑</div>
+                <p id="fc-back-note" class="hidden mt-3 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs text-gray-600 leading-relaxed"></p>
+              </div>
+
+              <div class="h-4"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fc-empty-state" class="hidden h-72 bg-[#F5F6F8] rounded-3xl border border-[#E5E7EB] flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center mb-3 text-gray-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-[#111827]">학습할 카드가 없습니다</p>
+          <p class="text-xs text-gray-500 mt-1">다른 학습 범위를 선택하거나 새 단어를 추가해 보세요.</p>
+          <button onclick="setFlashcardScope('all')" class="mt-4 px-4 py-2 rounded-xl bg-[#1F2937] text-white text-xs font-medium">전체 단어 보기</button>
+        </div>
+
+        <div id="fc-controls" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="markFlashcard('review')" class="py-3.5 rounded-2xl bg-white border border-[#E5E7EB] text-[#111827] text-sm font-semibold hover:bg-[#F5F6F8] active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              다시 볼래요
+            </button>
+            <button onclick="markFlashcard('known')" class="py-3.5 rounded-2xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+              </svg>
+              외웠어요
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600 hover:text-[#111827] transition">
+              ← 이전 카드
+            </button>
+            <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600 hover:text-[#111827] transition">
+              다음 카드 →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-timer" class="hidden space-y-5 animate-fade-in">
+        <div class="bg-white rounded-3xl p-4 border border-[#E5E7EB] shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-[#111827]">나의 공부 펫</span>
+              <span id="pet-level-badge" class="px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-[11px] font-bold tabular-nums">Lv.1</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold tabular-nums">
+                🍚 <span id="pet-coins">2</span>개
+              </span>
+              <button onclick="openPetSettingsModal()" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] text-[11px] font-medium text-gray-600 hover:text-[#111827] transition">
+                펫 설정
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#F5F6F8] rounded-2xl p-3.5 flex items-center gap-3.5 border border-[#E5E7EB]/80">
+            <div id="pet-avatar-box" onclick="playWithPet()" class="relative w-16 h-16 shrink-0 rounded-2xl bg-[#FFFBEB] border border-amber-300 flex items-center justify-center shadow-sm cursor-pointer select-none overflow-visible">
+              <div id="pet-emoji" class="pet-idle w-12 h-12 flex items-center justify-center drop-shadow-sm" style="image-rendering: pixelated;"></div>
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="pet-name-display" class="text-sm font-bold text-[#111827] truncate">애옹이</span>
+                  <span id="pet-species-label" class="text-[11px] text-gray-400">닫힌 박스 고양이</span>
+                </div>
+                <p id="pet-status-msg" class="text-xs text-gray-500 mt-0.5 truncate">10분 공부하면 밥 1개가 모여요!</p>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
+                  <span class="w-8 shrink-0">배부름</span>
+                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]">
+                    <div id="pet-hunger-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 70%;"></div>
+                  </div>
+                  <span id="pet-hunger-val" class="w-7 text-right tabular-nums">70%</span>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
+                  <span class="w-8 shrink-0">기분</span>
+                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]">
+                    <div id="pet-mood-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 80%;"></div>
+                  </div>
+                  <span id="pet-mood-val" class="w-7 text-right tabular-nums">80%</span>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
+                  <span class="w-8 shrink-0">경험치</span>
+                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]">
+                    <div id="pet-exp-bar" class="h-full bg-[#2563EB] rounded-full transition-all duration-300" style="width: 20%;"></div>
+                  </div>
+                  <span id="pet-exp-val" class="w-7 text-right tabular-nums">20%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="feedPet()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              🍚 밥 주기 <span class="text-[10px] text-amber-300 font-normal">(-1개)</span>
+            </button>
+            <button onclick="playWithPet()" class="py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-[#111827] text-xs font-semibold hover:bg-gray-100 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              🎾 놀아주기 <span class="text-[10px] text-gray-400 font-normal">(무료)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#F5F6F8] rounded-3xl p-5 border border-[#E5E7EB] space-y-4">
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-white border border-[#E5E7EB]">
+            <button id="mode-countdown-btn" onclick="setTimerMode('countdown')" class="py-2 rounded-lg text-xs font-semibold transition bg-[#1F2937] text-white">
+              카운트다운
+            </button>
+            <button id="mode-stopwatch-btn" onclick="setTimerMode('stopwatch')" class="py-2 rounded-lg text-xs font-semibold transition text-gray-500 hover:text-[#111827]">
+              스톱워치 (순공)
+            </button>
+          </div>
+
+          <div class="py-4 text-center">
+            <div id="timer-display" class="text-5xl font-bold text-[#111827] tabular-nums tracking-tight">25:00</div>
+            <p id="timer-subtext" class="text-xs text-gray-500 mt-2">집중 시간을 설정하고 시작해 보세요</p>
+          </div>
+
+          <div id="countdown-presets" class="space-y-2.5">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="setPresetMinutes(5)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">5분</button>
+              <button onclick="setPresetMinutes(15)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">15분</button>
+              <button onclick="setPresetMinutes(25)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">25분</button>
+              <button onclick="setPresetMinutes(45)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">45분</button>
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <input
+                type="number"
+                id="custom-minutes-input"
+                min="1"
+                max="180"
+                placeholder="분"
+                class="w-20 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs text-center focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+              />
+              <button onclick="applyCustomMinutes()" class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] hover:bg-gray-100 transition">직접 설정</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <button id="timer-toggle-btn" onclick="toggleTimer()" class="py-3 rounded-2xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition">
+              시작
+            </button>
+            <button onclick="resetTimer()" class="py-3 rounded-2xl bg-white border border-[#E5E7EB] text-gray-700 text-sm font-semibold hover:bg-gray-50 active:scale-[0.98] transition">
+              초기화
+            </button>
+          </div>
+          <button onclick="completeStudySession()" class="w-full py-2.5 rounded-xl bg-[#2563EB]/10 text-[#2563EB] text-xs font-semibold hover:bg-[#2563EB]/15 transition">
+            세션 초기화 (시간은 자동 저장됨)
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold text-[#111827]">오늘의 학습 요약</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center">
+              <div class="text-[11px] text-gray-500 font-medium">총 공부 시간</div>
+              <div id="stat-today-time" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0분</div>
+            </div>
+            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center">
+              <div class="text-[11px] text-gray-500 font-medium">학습한 카드</div>
+              <div id="stat-today-cards" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0장</div>
+            </div>
+            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center">
+              <div class="text-[11px] text-gray-500 font-medium">등록 단어</div>
+              <div id="stat-total-words" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0개</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#111827]">최근 7일 공부 시간</h3>
+            <span id="weekly-total-label" class="text-xs font-medium text-[#2563EB] tabular-nums">주간 총 0분</span>
+          </div>
+          <div id="weekly-chart" class="flex items-end justify-between gap-2 h-32 pt-4 px-1"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="calendar-month-title" class="text-sm font-bold text-[#111827]">2026년 12월</h3>
+            <div class="flex items-center gap-1">
+              <button onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-gray-600 hover:bg-gray-200 transition text-xs">‹</button>
+              <button onclick="goToTodayCalendar()" class="px-2 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] text-[11px] font-medium text-gray-600 hover:bg-gray-200 transition">오늘</button>
+              <button onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-gray-600 hover:bg-gray-200 transition text-xs">›</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 text-center text-[11px] font-medium text-gray-400">
+            <span class="text-red-400">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-blue-400">토</span>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+          <div id="calendar-selected-detail" class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
+            <span class="font-semibold text-[#111827]" id="cal-detail-date">날짜를 선택하세요</span>
+            <span class="text-gray-500 tabular-nums" id="cal-detail-summary">기록 없음</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-2 py-2 flex items-center justify-around z-30">
+      <button data-tab="words" onclick="switchTab('words')" class="nav-tab-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#111827] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path>
+        </svg>
+        <span class="text-[10px] font-semibold">단어장</span>
+      </button>
+      <button data-tab="hanzi" onclick="switchTab('hanzi')" class="nav-tab-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <span class="text-[10px] font-medium">앞글자별</span>
+      </button>
+      <button data-tab="flashcard" onclick="switchTab('flashcard')" class="nav-tab-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18"></path>
+        </svg>
+        <span class="text-[10px] font-medium">플래시카드</span>
+      </button>
+      <button data-tab="timer" onclick="switchTab('timer')" class="nav-tab-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+        </svg>
+        <span class="text-[10px] font-medium">타이머·기록</span>
+      </button>
+    </nav>
+
+    <div id="pet-settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#111827]">고양이 이름 정하기</h3>
+          <button onclick="closePetSettingsModal()" class="text-gray-400 hover:text-[#111827] text-lg leading-none">&times;</button>
+        </div>
+        <div class="flex justify-center">
+          <div class="p-3 rounded-2xl border border-[#E5E7EB] bg-[#FAF8F5] flex flex-col items-center gap-1.5">
+            <div id="pet-choice-cat" class="w-16 h-16"></div>
+            <span class="text-xs font-semibold text-[#111827]">노란 고양이 (애옹이)</span>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="pet-name-input" class="text-xs font-medium text-gray-600">펫 이름</label>
+          <input
+            type="text"
+            id="pet-name-input"
+            maxlength="12"
+            placeholder="이름을 입력하세요"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="closePetSettingsModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">취소</button>
+          <button onclick="savePetSettings()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">저장하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-3 text-center">
+        <h3 id="modal-title" class="text-sm font-bold text-[#111827]">확인</h3>
+        <p id="modal-message" class="text-xs text-gray-500 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">취소</button>
+          <button id="modal-confirm-btn" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pet-quiz-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">놀이 퀴즈</span>
+            <h3 class="text-sm font-bold text-[#111827]">애옹이와 단어 맞히기</h3>
+          </div>
+          <button onclick="closePetQuizModal()" class="text-gray-400 hover:text-[#111827] text-lg leading-none">&times;</button>
+        </div>
+
+        <div class="bg-[#F5F6F8] rounded-2xl p-4 border border-[#E5E7EB] text-center space-y-1.5">
+          <p id="pet-quiz-lang-hint" class="text-[11px] text-gray-500">이중에 맞는 중국어는 뭘까?</p>
+          <div id="pet-quiz-question" class="text-2xl font-bold text-[#111827]">사랑</div>
+        </div>
+
+        <div id="pet-quiz-options" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div id="pet-quiz-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-semibold text-center"></div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="closePetQuizModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">그만 놀기</button>
+          <button id="pet-quiz-next-btn" onclick="openPetQuiz()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">다음 문제</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1F2937]/95 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      LANG: 'hanzilink_active_lang',
+      WORDS: 'hanzilink_words_zh',
+      EN_WORDS: 'hanzilink_words_en',
+      KO_WORDS: 'hanzilink_words_ko',
+      LOGS: 'hanzilink_study_logs',
+      PET: 'hanzilink_pet_state',
+    };
+
+    const LANG_CONFIG = {
+      zh: {
+        icon: '汉',
+        title: '한자링크',
+        subtitle: '중국어 단어 & 공부 타이머',
+        hanziPlaceholder: '한자 (예: 爱情)',
+        pinyinPlaceholder: '병음 (선택, 예: àiqíng)',
+        meaningPlaceholder: '한국어 뜻 (예: 사랑)',
+        searchPlaceholder: '한자, 병음, 뜻으로 검색...',
+        groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: 爱, 感, 好)',
+        groupTitle: '앞글자 묶기',
+        groupDesc: '단어의 첫 글자(앞글자) 기준으로만 가볍게 묶여요.',
+      },
+      en: {
+        icon: 'En',
+        title: '워드링크',
+        subtitle: '영어 단어 & 공부 타이머',
+        hanziPlaceholder: '영어 단어 (예: apple)',
+        pinyinPlaceholder: '발음기호 (선택, 예: [ˈæpl])',
+        meaningPlaceholder: '한국어 뜻 (예: 사과)',
+        searchPlaceholder: '영어 단어, 뜻으로 검색...',
+        groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: A, B)',
+        groupTitle: '알파벳 앞글자 묶기',
+        groupDesc: '단어의 첫 알파벳 기준으로 가볍게 묶여요.',
+      },
+      ko: {
+        icon: '한',
+        title: '어휘링크',
+        subtitle: '한국어 단어 & 공부 타이머',
+        hanziPlaceholder: '단어 (예: 사랑)',
+        pinyinPlaceholder: '설명/예문 (선택)',
+        meaningPlaceholder: '뜻 (예: 아끼고 위하는 마음)',
+        searchPlaceholder: '단어, 뜻으로 검색...',
+        groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: 사, 행)',
+        groupTitle: '앞글자 묶기',
+        groupDesc: '단어의 첫 글자 기준으로 가볍게 묶여요.',
+      },
+    };
+
+    const PET_SPECIES_INFO = {
+      cat: { defaultName: '애옹이', label: '고양이' },
+    };
+
+    let petState = {
+      species: 'cat',
+      name: '애옹이',
+      level: 1,
+      exp: 20,
+      hunger: 70,
+      mood: 80,
+      coins: 2,
+      totalStudySecondsTracked: 0,
+    };
+
+    function getPetStageLabel(level = 1) {
+      if (level < 15) return '닫힌 박스';
+      if (level < 20) return '빼꼼 박스';
+      if (level < 25) return '박스 속 아기';
+      if (level < 35) return '기저귀 아기';
+      if (level < 45) return '유치원생';
+      if (level < 55) return '교복';
+      if (level < 75) return '박사';
+      if (level < 99) return '정장';
+      if (level < 120) return '새끼 호랑이';
+      return '박사 호랑이';
+    }
+
+    function petSharedDefs(idPrefix) {
+      return `
+        <defs>
+          <clipPath id="${idPrefix}_clip_box">
+            <rect x="26" y="50" width="76" height="58" rx="8"/>
+          </clipPath>
+        </defs>
+      `;
+    }
+
+    function petCatFace(idPrefix, y = 56) {
+      return `
+        <g fill="#E09132">
+          <rect x="61.5" y="${y - 25}" width="5" height="11" rx="2.5"/>
+          <rect x="52" y="${y - 23}" width="4.5" height="9" rx="2.25" transform="rotate(-14 54 ${y - 19})"/>
+          <rect x="71.5" y="${y - 23}" width="4.5" height="9" rx="2.25" transform="rotate(14 74 ${y - 19})"/>
+        </g>
+        <g class="anim-blink">
+          <ellipse cx="48" cy="${y}" rx="5.8" ry="6.8" fill="#3D2B1F"/>
+          <circle cx="46" cy="${y - 2.3}" r="2.1" fill="#FFFFFF"/>
+          <ellipse cx="80" cy="${y}" rx="5.8" ry="6.8" fill="#3D2B1F"/>
+          <circle cx="78" cy="${y - 2.3}" r="2.1" fill="#FFFFFF"/>
+        </g>
+        <ellipse cx="36" cy="${y + 8.5}" rx="8.5" ry="4.8" fill="#FFABC0" opacity="0.8"/>
+        <ellipse cx="92" cy="${y + 8.5}" rx="8.5" ry="4.8" fill="#FFABC0" opacity="0.8"/>
+        <ellipse cx="64" cy="${y + 5.5}" rx="3.5" ry="2.4" fill="#F0809D"/>
+        <path d="M58 ${y + 9.5} Q61 ${y + 13} 64 ${y + 9.5} Q67 ${y + 13} 70 ${y + 9.5}" fill="none" stroke="#5C4033" stroke-width="2.6" stroke-linecap="round"/>
+        <g stroke="#5C4033" stroke-width="2" stroke-linecap="round">
+          <line x1="23" y1="${y + 3}" x2="34" y2="${y + 5.5}"/>
+          <line x1="22" y1="${y + 10}" x2="33" y2="${y + 9.5}"/>
+          <line x1="105" y1="${y + 3}" x2="94" y2="${y + 5.5}"/>
+          <line x1="106" y1="${y + 10}" x2="95" y2="${y + 9.5}"/>
+        </g>
+      `;
+    }
+
+    function petCatEars(idPrefix, yOffset = 0) {
+      return `
+        <path d="M31 ${44 + yOffset} Q29 ${17 + yOffset} 52 ${28 + yOffset} Z" fill="#FFD966" stroke="#5C4033" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M37 ${39 + yOffset} Q37 ${25 + yOffset} 47 ${31 + yOffset} Z" fill="#FFC2D1"/>
+        <path d="M97 ${44 + yOffset} Q99 ${17 + yOffset} 76 ${28 + yOffset} Z" fill="#FFD966" stroke="#5C4033" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M91 ${39 + yOffset} Q91 ${25 + yOffset} 81 ${31 + yOffset} Z" fill="#FFC2D1"/>
+      `;
+    }
+
+    function getPetSvg(species = 'cat', level = 1, idPrefix = 'pet') {
+      const id = idPrefix;
+      const defs = petSharedDefs(id);
+      const outline = '#5C4033';
+
+      if (level < 15) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="112" rx="40" ry="6.5" fill="#E6DDD2"/>
+          <rect x="26" y="50" width="76" height="58" rx="6" fill="#DEB887" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M26 50 L40 34 L88 34 L102 50 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M56 34 L72 34 L74 50 L54 50 Z" fill="#FDE68A" stroke="${outline}" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="54" y="50" width="20" height="19" rx="2" fill="#FDE68A" stroke="${outline}" stroke-width="2.2"/>
+          <circle cx="80" cy="84" r="6" fill="#C69566"/>
+          <circle cx="74" cy="76" r="2.4" fill="#C69566"/>
+          <circle cx="80" cy="73" r="2.4" fill="#C69566"/>
+          <circle cx="86" cy="76" r="2.4" fill="#C69566"/>
+        </svg>`;
+
+      if (level < 20) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="112" rx="40" ry="6.5" fill="#E6DDD2"/>
+          <path d="M26 58 L14 44 L48 44 L56 58 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M102 58 L114 44 L80 44 L72 58 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="26" y="54" width="76" height="54" rx="6" fill="#A47551" stroke="${outline}" stroke-width="3"/>
+          <g clip-path="url(#${id}_clip_box)">
+            <path d="M40 60 Q39 40 55 48 Z" fill="#FFD966" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M44 56 Q44 46 51 50 Z" fill="#FFC2D1"/>
+            <path d="M88 60 Q89 40 73 48 Z" fill="#FFD966" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M84 56 Q84 46 77 50 Z" fill="#FFC2D1"/>
+            <ellipse cx="64" cy="68" rx="25" ry="20" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+            <g fill="#E09132">
+              <rect x="62" y="49" width="4" height="7" rx="2"/>
+              <rect x="54.5" y="50.5" width="3.5" height="6" rx="1.75" transform="rotate(-14 56 53)"/>
+              <rect x="70" y="50.5" width="3.5" height="6" rx="1.75" transform="rotate(14 72 53)"/>
+            </g>
+            <g class="anim-blink">
+              <ellipse cx="52" cy="60" rx="4.4" ry="5" fill="#3D2B1F"/>
+              <circle cx="50.5" cy="58.4" r="1.5" fill="#FFFFFF"/>
+              <ellipse cx="76" cy="60" rx="4.4" ry="5" fill="#3D2B1F"/>
+              <circle cx="74.5" cy="58.4" r="1.5" fill="#FFFFFF"/>
+            </g>
+          </g>
+          <rect x="26" y="64" width="76" height="44" rx="6" fill="#DEB887" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="44" cy="64" rx="7.5" ry="5" fill="#FFE699" stroke="${outline}" stroke-width="2.6"/>
+          <ellipse cx="84" cy="64" rx="7.5" ry="5" fill="#FFE699" stroke="${outline}" stroke-width="2.6"/>
+          <circle cx="80" cy="88" r="5" fill="#C69566"/>
+          <circle cx="75" cy="81" r="2" fill="#C69566"/>
+          <circle cx="80" cy="79" r="2" fill="#C69566"/>
+          <circle cx="85" cy="81" r="2" fill="#C69566"/>
+        </svg>`;
+
+      if (level < 25) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="112" rx="40" ry="6.5" fill="#E6DDD2"/>
+          <path d="M26 70 L12 58 L38 56 L46 70 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M102 70 L116 58 L90 56 L82 70 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="53" rx="34" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          ${petCatFace(id, 50)}
+          <rect x="26" y="72" width="76" height="37" rx="6" fill="#DEB887" stroke="${outline}" stroke-width="3"/>
+          <ellipse cx="44" cy="72" rx="8" ry="5.5" fill="#FFE699" stroke="${outline}" stroke-width="2.6"/>
+          <ellipse cx="84" cy="72" rx="8" ry="5.5" fill="#FFE699" stroke="${outline}" stroke-width="2.6"/>
+          <circle cx="80" cy="92" r="5" fill="#C69566"/>
+        </svg>`;
+
+      if (level < 35) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="28" ry="6" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="#F5B84B" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="9" ry="5.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="9" ry="5.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M43 72 C36 86 38 106 48 108 L80 108 C90 106 92 86 85 72 Z" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          <path d="M40 90 Q64 96 88 90 L86 107 Q64 113 42 107 Z" fill="#FFFFFF" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="44" y="92" width="10" height="5" rx="2.5" fill="#93C5FD"/>
+          <rect x="74" y="92" width="10" height="5" rx="2.5" fill="#93C5FD"/>
+          <ellipse cx="36" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="92" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          ${petCatFace(id, 50)}
+        </svg>`;
+
+      if (level < 45) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="29" ry="6" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="#F5B84B" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="9.5" ry="5.5" fill="#F59E0B" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="9.5" ry="5.5" fill="#F59E0B" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M40 72 L88 72 L92 108 L36 108 Z" fill="#93C5FD" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M48 72 Q64 84 80 72 Z" fill="#FFFFFF" stroke="${outline}" stroke-width="2.2"/>
+          <rect x="70" y="84" width="12" height="8" rx="2" fill="#FDE047" stroke="${outline}" stroke-width="1.8"/>
+          <path d="M46 72 L78 108" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="35" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="93" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          <ellipse cx="64" cy="24" rx="18" ry="7" fill="#FDE047" stroke="${outline}" stroke-width="2.6"/>
+          <path d="M46 24 Q64 10 82 24 Z" fill="#FACC15" stroke="${outline}" stroke-width="2.6"/>
+          ${petCatFace(id, 50)}
+        </svg>`;
+
+      if (level < 55) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="29" ry="6" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="#F5B84B" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="9.5" ry="5.5" fill="#374151" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="9.5" ry="5.5" fill="#374151" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M40 72 L88 72 L90 108 L38 108 Z" fill="#1E3A8A" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M54 72 L64 92 L74 72 Z" fill="#FFFFFF" stroke="${outline}" stroke-width="2"/>
+          <path d="M62 74 L66 74 L67.5 89 L64 94 L60.5 89 Z" fill="#EF4444" stroke="${outline}" stroke-width="1.6"/>
+          <ellipse cx="35" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="93" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          ${petCatFace(id, 50)}
+        </svg>`;
+
+      if (level < 75) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="30" ry="6" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="#F5B84B" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="9.5" ry="5.5" fill="#1F2937" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="9.5" ry="5.5" fill="#1F2937" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M38 72 L90 72 L94 109 L34 109 Z" fill="#1E293B" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M55 72 L64 89 L73 72 Z" fill="#FFFFFF"/>
+          <path d="M56 76 L64 80 L56 84 Z M72 76 L64 80 L72 84 Z" fill="#DC2626" stroke="${outline}" stroke-width="1.5"/>
+          <circle cx="64" cy="80" r="2.8" fill="#EF4444" stroke="${outline}" stroke-width="1.4"/>
+          <ellipse cx="34" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="94" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          ${petCatFace(id, 50)}
+          <g fill="none" stroke="#B45309" stroke-width="2.2">
+            <circle cx="48" cy="50" r="10.5"/>
+            <circle cx="80" cy="50" r="10.5"/>
+            <line x1="58.5" y1="50" x2="69.5" y2="50"/>
+          </g>
+          <polygon points="64,6 96,17 64,28 32,17" fill="#1E293B" stroke="${outline}" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M46 22 L46 31 Q64 36 82 31 L82 22" fill="#0F172A" stroke="${outline}" stroke-width="2.2"/>
+          <line x1="90" y1="19" x2="90" y2="33" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="90" cy="34" r="3" fill="#FACC15"/>
+        </svg>`;
+
+      if (level < 99) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="30" ry="6" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M84 96 Q112 86 105 64" fill="none" stroke="#F5B84B" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="10" ry="5.5" fill="#111827" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="10" ry="5.5" fill="#111827" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M39 72 L89 72 L91 108 L37 108 Z" fill="#1F2937" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M53 72 L64 95 L75 72 Z" fill="#FFFFFF" stroke="${outline}" stroke-width="2"/>
+          <path d="M62 74 L66 74 L68 91 L64 96 L60 91 Z" fill="#DC2626" stroke="${outline}" stroke-width="1.5"/>
+          <path d="M74 84 L82 84 L79 79 Z" fill="#FFFFFF"/>
+          <ellipse cx="35" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="93" cy="84" rx="8" ry="6.5" fill="#FFE699" stroke="${outline}" stroke-width="2.8"/>
+          ${petCatEars(id, -2)}
+          <ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/>
+          ${petCatFace(id, 50)}
+        </svg>`;
+
+      if (level < 120) return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="114" rx="31" ry="6.5" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M85 95 Q116 88 110 58" fill="none" stroke="${outline}" stroke-width="14" stroke-linecap="round"/>
+            <path d="M85 95 Q116 88 110 58" fill="none" stroke="#FB923C" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M101 82 L109 86 M106 70 L114 71" stroke="#3D2B1F" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="49" cy="110" rx="10" ry="5.5" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="79" cy="110" rx="10" ry="5.5" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M41 72 C34 86 35 107 45 110 L83 110 C93 107 94 86 87 72 Z" fill="#FB923C" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="64" cy="94" rx="15" ry="13" fill="#FFF7ED"/>
+          <path d="M40 84 L48 87 M39 94 L47 95 M88 84 L80 87 M89 94 L81 95" stroke="#3D2B1F" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M41 76 C28 81 26 95 35 97 C42 98 46 90 45 83 Z" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="34" cy="92" rx="3" ry="2.2" fill="#FF9EB5"/>
+          <path d="M87 76 C100 81 102 95 93 97 C86 98 82 90 83 83 Z" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="94" cy="92" rx="3" ry="2.2" fill="#FF9EB5"/>
+          <circle cx="37" cy="29" r="11" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <circle cx="37" cy="30" r="5.5" fill="#FFF7ED"/>
+          <circle cx="91" cy="29" r="11" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <circle cx="91" cy="30" r="5.5" fill="#FFF7ED"/>
+          <ellipse cx="64" cy="52" rx="36" ry="30" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <ellipse cx="64" cy="63" rx="22" ry="13" fill="#FFF7ED"/>
+          <g stroke="#3D2B1F" stroke-width="3" stroke-linecap="round">
+            <line x1="57" y1="27" x2="71" y2="27"/>
+            <line x1="59" y1="33" x2="69" y2="33"/>
+            <line x1="56" y1="39" x2="72" y2="39"/>
+            <line x1="64" y1="27" x2="64" y2="39"/>
+          </g>
+          <path d="M30 48 L38 50 M29 56 L37 56 M98 48 L90 50 M99 56 L91 56" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+          <g class="anim-blink">
+            <ellipse cx="48" cy="50" rx="5.8" ry="6.8" fill="#3D2B1F"/>
+            <circle cx="46" cy="47.7" r="2.1" fill="#FFFFFF"/>
+            <ellipse cx="80" cy="50" rx="5.8" ry="6.8" fill="#3D2B1F"/>
+            <circle cx="78" cy="47.7" r="2.1" fill="#FFFFFF"/>
+          </g>
+          <ellipse cx="36" cy="59" rx="8" ry="4.5" fill="#FFABC0" opacity="0.75"/>
+          <ellipse cx="92" cy="59" rx="8" ry="4.5" fill="#FFABC0" opacity="0.75"/>
+          <ellipse cx="64" cy="56" rx="4" ry="2.8" fill="#3D2B1F"/>
+          <path d="M58 61 Q61 65 64 61 Q67 65 70 61" fill="none" stroke="#3D2B1F" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+
+      return `
+        <svg viewBox="0 0 128 128" class="w-full h-full">
+          ${defs}
+          <ellipse cx="64" cy="115" rx="31" ry="6.5" fill="#E6DDD2"/>
+          <g class="anim-tail">
+            <path d="M85 95 Q116 84 111 50" fill="none" stroke="${outline}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M85 95 Q116 84 111 50" fill="none" stroke="#FB923C" stroke-width="8" stroke-linecap="round"/>
+            <path d="M100 81 L109 84 M107 68 L115 70 M107 56 L115 57" stroke="#3D2B1F" stroke-width="2.8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="50" cy="111" rx="9.5" ry="5.5" fill="#1F2937" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="78" cy="111" rx="9.5" ry="5.5" fill="#1F2937" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M38 72 L90 72 L94 109 L34 109 Z" fill="#1E293B" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M55 72 L64 89 L73 72 Z" fill="#FFFFFF"/>
+          <path d="M56 76 L64 80 L56 84 Z M72 76 L64 80 L72 84 Z" fill="#DC2626" stroke="${outline}" stroke-width="1.5"/>
+          <circle cx="64" cy="80" r="2.8" fill="#EF4444" stroke="${outline}" stroke-width="1.4"/>
+          <ellipse cx="34" cy="84" rx="8" ry="6.5" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <ellipse cx="94" cy="84" rx="8" ry="6.5" fill="#FB923C" stroke="${outline}" stroke-width="2.8"/>
+          <circle cx="37" cy="27" r="10.5" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <circle cx="37" cy="28" r="5" fill="#FFF7ED"/>
+          <circle cx="91" cy="27" r="10.5" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <circle cx="91" cy="28" r="5" fill="#FFF7ED"/>
+          <ellipse cx="64" cy="51" rx="35" ry="29" fill="#FB923C" stroke="${outline}" stroke-width="3"/>
+          <ellipse cx="64" cy="61" rx="21" ry="12" fill="#FFF7ED"/>
+          <g stroke="#3D2B1F" stroke-width="2.8" stroke-linecap="round">
+            <line x1="57" y1="27" x2="71" y2="27"/>
+            <line x1="59" y1="32" x2="69" y2="32"/>
+            <line x1="56" y1="37" x2="72" y2="37"/>
+            <line x1="64" y1="27" x2="64" y2="37"/>
+          </g>
+          <path d="M31 47 L39 49 M30 55 L38 55 M97 47 L89 49 M98 55 L90 55" stroke="#3D2B1F" stroke-width="2.8" stroke-linecap="round"/>
+          <g class="anim-blink">
+            <ellipse cx="48" cy="49" rx="5.6" ry="6.6" fill="#3D2B1F"/>
+            <circle cx="46" cy="46.8" r="2" fill="#FFFFFF"/>
+            <ellipse cx="80" cy="49" rx="5.6" ry="6.6" fill="#3D2B1F"/>
+            <circle cx="78" cy="46.8" r="2" fill="#FFFFFF"/>
+          </g>
+          <g fill="none" stroke="#B45309" stroke-width="2.2">
+            <circle cx="48" cy="49" r="10.5"/>
+            <circle cx="80" cy="49" r="10.5"/>
+            <line x1="58.5" y1="49" x2="69.5" y2="49"/>
+          </g>
+          <polygon points="64,6 96,17 64,28 32,17" fill="#1E293B" stroke="${outline}" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M46 22 L46 31 Q64 36 82 31 L82 22" fill="#0F172A" stroke="${outline}" stroke-width="2.2"/>
+          <line x1="90" y1="19" x2="90" y2="33" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="90" cy="34" r="3" fill="#FACC15"/>
+          <ellipse cx="64" cy="56" rx="3.8" ry="2.6" fill="#3D2B1F"/>
+          <path d="M58 61 Q61 65 64 61 Q67 65 70 61" fill="none" stroke="#3D2B1F" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function getTodayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const SRS_INTERVALS = [1, 3, 7, 14, 30];
+
+    function getWordDueStatus(w) {
+      if (!w || w.status !== 'known') return { isDue: false, label: '' };
+      const stage = w.srsStage || 0;
+      if (stage >= SRS_INTERVALS.length) return { isDue: false, label: '마스터' };
+      if (!w.nextReviewDate) return { isDue: false, label: '외움' };
+      const today = getTodayKey(0);
+      const stageDay = SRS_INTERVALS[stage] || 1;
+      if (w.nextReviewDate <= today) {
+        return { isDue: true, label: `오늘 복습 (${stageDay}일차)` };
+      }
+      return { isDue: false, label: `${w.nextReviewDate} 복습 (${stageDay}일차)` };
+    }
+
+    function applySrsKnown(word) {
+      const prevStage = word.srsStage || 0;
+      const isDueNow = !word.nextReviewDate || word.nextReviewDate <= getTodayKey(0);
+      if (word.status === 'known' && isDueNow && prevStage < SRS_INTERVALS.length) {
+        const nextStage = prevStage + 1;
+        word.srsStage = nextStage;
+        if (nextStage >= SRS_INTERVALS.length) {
+          word.nextReviewDate = null;
+          return '30일 5단계 마스터 달성! 완전 암기 완료! 🎉';
+        }
+        const days = SRS_INTERVALS[nextStage];
+        word.nextReviewDate = getTodayKey(days);
+        return `복습 완료! 다음은 ${days}일 뒤 다시 복습해요.`;
+      } else {
+        if (word.status === 'known' && prevStage >= SRS_INTERVALS.length) {
+          return '이미 마스터한 단어예요! ✨';
+        }
+        word.srsStage = 0;
+        word.nextReviewDate = getTodayKey(SRS_INTERVALS[0]);
+        return '망각곡선 5단계 시작! 내일(1일차) 다시 복습해요.';
+      }
+    }
+
+    function resetSrs(word) {
+      word.status = 'review';
+      word.srsStage = 0;
+      word.nextReviewDate = null;
+    }
+
+    let activeLang = 'zh';
+    function getFirstChar(wordText) {
+      const cleaned = (wordText || '').trim();
+      if (!cleaned) return '';
+      const ch = Array.from(cleaned)[0];
+      return activeLang === 'en' ? ch.toUpperCase() : ch;
+    }
+
+    let wordsZh = [];
+    let wordsEn = [];
+    let wordsKo = [];
+    let words = [];
+    let logs = {};
+    let currentTab = 'words';
+    let currentWordFilter = 'all';
+    let expandedHanzi = new Set(['爱', '好']);
+    let showOnlyMultiHanzi = false;
+
+    let fcScope = 'all';
+    let fcAllDeck = [];
+    let fcDeck = [];
+    let fcBatchSize = 10;
+    let fcBatchStart = 0;
+    let fcIndex = 0;
+    let fcIsFlipped = false;
+
+    let timerMode = 'countdown';
+    let countdownPresetSeconds = 25 * 60;
+    let timerRemainingSeconds = 25 * 60;
+    let stopwatchElapsedSeconds = 0;
+    let sessionAccumulatedSeconds = 0;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calSelectedDateKey = getTodayKey(0);
+
+    let confirmModalAction = null;
+
+    const DEFAULT_WORDS = [
+      { id: 'w_zh_1', hanzi: '爱情', pinyin: 'àiqíng', meaning: '사랑', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 5000 },
+      { id: 'w_zh_2', hanzi: '爱好', pinyin: 'àihào', meaning: '취미', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
+      { id: 'w_zh_3', hanzi: '感情', pinyin: 'gǎnqíng', meaning: '감정', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
+      { id: 'w_zh_4', hanzi: '好吃', pinyin: 'hǎochī', meaning: '맛있다', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
+      { id: 'w_zh_5', hanzi: '好久', pinyin: 'hǎojiǔ', meaning: '오래간만', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
+    ];
+
+    const DEFAULT_EN_WORDS = [
+      { id: 'w_en_1', hanzi: 'apple', pinyin: '[ˈæpl]', meaning: '사과', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
+      { id: 'w_en_2', hanzi: 'agree', pinyin: '[əˈɡriː]', meaning: '동의하다', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
+      { id: 'w_en_3', hanzi: 'balance', pinyin: '[ˈbæləns]', meaning: '균형', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
+      { id: 'w_en_4', hanzi: 'brave', pinyin: '[breɪv]', meaning: '용감한', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
+    ];
+
+    const DEFAULT_KO_WORDS = [
+      { id: 'w_ko_1', hanzi: '사랑', pinyin: '아끼고 위하는 마음', meaning: '사랑', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
+      { id: 'w_ko_2', hanzi: '행복', pinyin: '만족하고 기쁜 상태', meaning: '행복', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
+      { id: 'w_ko_3', hanzi: '사과', pinyin: '잘못을 인정하고 빎', meaning: '사과', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
+      { id: 'w_ko_4', hanzi: '행동', pinyin: '몸을 움직여 일을 함', meaning: '행동', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
+    ];
+
+    function createDefaultLogs() {
+      const today = getTodayKey(0);
+      return {
+        [today]: { seconds: 0, cards: 0 },
+      };
+    }
+
+    function loadData() {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+        activeLang = ['zh', 'en', 'ko'].includes(savedLang) ? savedLang : 'zh';
+
+        const savedWordsZh = localStorage.getItem(STORAGE_KEYS.WORDS);
+        wordsZh = savedWordsZh ? JSON.parse(savedWordsZh) : [...DEFAULT_WORDS];
+        if (!savedWordsZh) localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(wordsZh));
+
+        const savedWordsEn = localStorage.getItem(STORAGE_KEYS.EN_WORDS);
+        wordsEn = savedWordsEn ? JSON.parse(savedWordsEn) : [...DEFAULT_EN_WORDS];
+        if (!savedWordsEn) localStorage.setItem(STORAGE_KEYS.EN_WORDS, JSON.stringify(wordsEn));
+
+        const savedWordsKo = localStorage.getItem(STORAGE_KEYS.KO_WORDS);
+        wordsKo = savedWordsKo ? JSON.parse(savedWordsKo) : [...DEFAULT_KO_WORDS];
+        if (!savedWordsKo) localStorage.setItem(STORAGE_KEYS.KO_WORDS, JSON.stringify(wordsKo));
+
+        words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh;
+
+        const savedPet = localStorage.getItem(STORAGE_KEYS.PET);
+        if (savedPet) {
+          petState = { ...petState, ...JSON.parse(savedPet) };
+          if (petState.species !== 'cat') {
+            petState.species = 'cat';
+            petState.name = PET_SPECIES_INFO.cat.defaultName;
+            savePetState();
+          }
+        } else {
+          savePetState();
+        }
+      } catch (e) {
+        console.error('데이터 로드 오류:', e);
+      }
+    }
+
+    function applyLanguageUI() {
+      const cfg = LANG_CONFIG[activeLang];
+      const iconEl = document.getElementById('header-lang-icon');
+      iconEl.textContent = cfg.icon;
+      iconEl.classList.toggle('hanzi-font', activeLang === 'zh');
+
+      document.getElementById('header-app-title').textContent = cfg.title;
+      document.getElementById('header-app-subtitle').textContent = cfg.subtitle;
+
+      document.getElementById('input-hanzi').placeholder = cfg.hanziPlaceholder;
+      document.getElementById('input-pinyin').placeholder = cfg.pinyinPlaceholder;
+      document.getElementById('input-meaning').placeholder = cfg.meaningPlaceholder;
+      document.getElementById('word-search-input').placeholder = cfg.searchPlaceholder;
+      document.getElementById('hanzi-search-input').placeholder = cfg.groupSearchPlaceholder;
+
+      const zhBtn = document.getElementById('lang-btn-zh');
+      const enBtn = document.getElementById('lang-btn-en');
+      const koBtn = document.getElementById('lang-btn-ko');
+      const activeCls = 'py-1.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 bg-white text-[#111827] shadow-sm';
+      const inactiveCls = 'py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]';
+      if (zhBtn && enBtn && koBtn) {
+        zhBtn.className = activeLang === 'zh' ? activeCls : inactiveCls;
+        enBtn.className = activeLang === 'en' ? activeCls : inactiveCls;
+        koBtn.className = activeLang === 'ko' ? activeCls : inactiveCls;
+      }
+
+      const groupTitleEl = document.querySelector('#tab-hanzi h2');
+      const groupDescEl = document.querySelector('#tab-hanzi p');
+      if (groupTitleEl) groupTitleEl.textContent = cfg.groupTitle;
+      if (groupDescEl) groupDescEl.textContent = cfg.groupDesc;
+    }
+
+    function switchLanguage(lang) {
+      if (lang === activeLang) return;
+      if (activeLang === 'en') {
+        wordsEn = words;
+      } else if (activeLang === 'ko') {
+        wordsKo = words;
+      } else {
+        wordsZh = words;
+      }
+
+      activeLang = lang;
+      localStorage.setItem(STORAGE_KEYS.LANG, activeLang);
+      words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh;
+      expandedHanzi = activeLang === 'en' ? new Set(['A', 'B']) : activeLang === 'ko' ? new Set(['사', '행']) : new Set(['爱', '好']);
+      fcScope = 'all';
+
+      applyLanguageUI();
+      renderWords();
+      renderHanziGroups();
+      updateFlashcardScopeDropdown();
+      buildFlashcardDeck();
+      renderFlashcard();
+      renderStats();
+      const label = activeLang === 'en' ? '영어' : activeLang === 'ko' ? '한국어' : '중국어';
+      showToast(`${label} 단어장으로 전환했습니다.`);
+    }
+
+    function saveLogs() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+      } catch (e) {
+        console.error('기록 저장 오류:', e);
+      }
+    }
+
+    function saveWords() {
+      try {
+        if (activeLang === 'en') {
+          wordsEn = words;
+          localStorage.setItem(STORAGE_KEYS.EN_WORDS, JSON.stringify(wordsEn));
+        } else if (activeLang === 'ko') {
+          wordsKo = words;
+          localStorage.setItem(STORAGE_KEYS.KO_WORDS, JSON.stringify(wordsKo));
+        } else {
+          wordsZh = words;
+          localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(wordsZh));
+        }
+      } catch (e) {
+        console.error('단어 저장 오류:', e);
+      }
+    }
+
+    function ensureTodayLog() {
+      const today = getTodayKey(0);
+      if (!logs[today]) {
+        logs[today] = { seconds: 0, cards: 0 };
+      }
+      return logs[today];
+    }
+
+    function addStudySeconds(secondsToAdd) {
+      if (secondsToAdd <= 0) return;
+      const todayLog = ensureTodayLog();
+      todayLog.seconds += secondsToAdd;
+      saveLogs();
+      updateHeaderSummary();
+      renderStats();
+
+      petState.totalStudySecondsTracked = (petState.totalStudySecondsTracked || 0) + secondsToAdd;
+      if (petState.totalStudySecondsTracked >= 600) {
+        const foodEarned = Math.floor(petState.totalStudySecondsTracked / 600);
+        petState.totalStudySecondsTracked %= 600;
+        grantPetReward(foodEarned, foodEarned * 10, 3, `10분 공부 달성! 밥 ${foodEarned}개를 얻었어요! 🍚`);
+      }
+    }
+
+    function savePetState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PET, JSON.stringify(petState));
+      } catch (e) {
+        console.error('펫 저장 오류:', e);
+      }
+    }
+
+    function grantPetReward(coins = 0, exp = 0, mood = 0, message = '') {
+      petState.coins = (petState.coins || 0) + coins;
+      petState.exp = (petState.exp || 0) + exp;
+      petState.mood = Math.min(100, Math.max(0, (petState.mood || 0) + mood));
+
+      let leveledUp = false;
+      while (petState.exp >= 100) {
+        petState.exp -= 100;
+        petState.level = (petState.level || 1) + 1;
+        leveledUp = true;
+      }
+
+      savePetState();
+      if (leveledUp) {
+        renderPetUI(`레벨 업! Lv.${petState.level} 달성! 🎉`);
+        triggerPetAnimation('jump', '✨');
+        showToast(`${petState.name}가 Lv.${petState.level}(으)로 레벨업했어요!`);
+      } else {
+        renderPetUI(message);
+      }
+    }
+
+    function triggerPetAnimation(type, floatingEmoji) {
+      const box = document.getElementById('pet-avatar-box');
+      const emojiEl = document.getElementById('pet-emoji');
+      if (!box || !emojiEl) return;
+
+      emojiEl.classList.remove('pet-idle', 'pet-jump', 'pet-eat');
+      void emojiEl.offsetWidth;
+
+      const animClass = type === 'eat' ? 'pet-eat' : 'pet-jump';
+      emojiEl.classList.add(animClass);
+
+      if (floatingEmoji) {
+        const bubble = document.createElement('span');
+        bubble.className = 'pet-float-emoji';
+        bubble.textContent = floatingEmoji;
+        box.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 880);
+      }
+
+      setTimeout(() => {
+        emojiEl.classList.remove(animClass);
+        emojiEl.classList.add('pet-idle');
+      }, 700);
+    }
+
+    function bouncePetAvatar() {
+      triggerPetAnimation('jump', '❤️');
+    }
+
+    function feedPet() {
+      if (petState.coins < 1) {
+        showToast('밥이 부족해요! 10분 공부하면 밥 1개를 받아요.');
+        renderPetUI('배고파요... 10분 공부해서 밥을 모아주세요!');
+        triggerPetAnimation('eat', '💧');
+        return;
+      }
+      petState.coins -= 1;
+      petState.hunger = Math.min(100, petState.hunger + 25);
+      petState.mood = Math.min(100, petState.mood + 10);
+      grantPetReward(0, 15, 0, '냠냠! 정말 맛있어요 😋');
+      triggerPetAnimation('eat', '🍚');
+    }
+
+    function playWithPet() {
+      if (words.length < 4) {
+        petState.mood = Math.min(100, petState.mood + 8);
+        petState.hunger = Math.max(10, petState.hunger - 3);
+        savePetState();
+        renderPetUI('단어가 4개 이상이면 퀴즈로 놀 수 있어요! 🎶');
+        triggerPetAnimation('jump', '🎵');
+        showToast('단어를 4개 이상 저장하면 4지선다 퀴즈가 열려요!');
+        return;
+      }
+      openPetQuiz();
+    }
+
+    let currentPetQuizAnswer = null;
+    let petQuizAnswered = false;
+    let usedQuizIds = { zh: [], en: [], ko: [] };
+
+    function openPetQuiz() {
+      if (words.length < 4) {
+        closePetQuizModal();
+        showToast('단어가 4개 이상 필요합니다.');
+        return;
+      }
+
+      petQuizAnswered = false;
+      const usedList = usedQuizIds[activeLang] || (usedQuizIds[activeLang] = []);
+      let availableAnswers = words.filter((w) => !usedList.includes(w.id));
+
+      if (availableAnswers.length === 0) {
+        usedQuizIds[activeLang] = [];
+        availableAnswers = words.filter((w) => !currentPetQuizAnswer || w.id !== currentPetQuizAnswer.id);
+        if (availableAnswers.length === 0) availableAnswers = [...words];
+      }
+
+      const answer = availableAnswers[Math.floor(Math.random() * availableAnswers.length)];
+      usedQuizIds[activeLang].push(answer.id);
+
+      const otherWords = words.filter((w) => w.id !== answer.id).sort(() => Math.random() - 0.5);
+      const options = [answer, ...otherWords.slice(0, 3)].sort(() => Math.random() - 0.5);
+      currentPetQuizAnswer = answer;
+
+      const langLabel = activeLang === 'en' ? '영어' : activeLang === 'ko' ? '한국어' : '중국어';
+      document.getElementById('pet-quiz-lang-hint').textContent = `이중에 '${answer.meaning}'(이)라는 ${langLabel}는 뭘까?`;
+      document.getElementById('pet-quiz-question').textContent = answer.meaning;
+
+      const feedback = document.getElementById('pet-quiz-feedback');
+      feedback.className = 'hidden rounded-xl px-3 py-2 text-xs font-semibold text-center';
+      feedback.textContent = '';
+
+      const optionsEl = document.getElementById('pet-quiz-options');
+      optionsEl.innerHTML = options
+        .map(
+          (opt) => `
+          <button
+            data-opt-id="${escapeHtml(opt.id)}"
+            onclick="submitPetQuizAnswer('${escapeHtml(opt.id)}')"
+            class="py-3.5 px-3 rounded-2xl bg-white border border-[#E5E7EB] text-base font-bold text-[#111827] ${activeLang === 'zh' ? 'hanzi-font' : ''} hover:border-[#1F2937] hover:bg-[#F5F6F8] active:scale-[0.98] transition"
+          >
+            ${escapeHtml(opt.hanzi)}
+          </button>
+        `
+        )
+        .join('');
+
+      document.getElementById('pet-quiz-modal').classList.remove('hidden');
+    }
+
+    function submitPetQuizAnswer(selectedId) {
+      if (petQuizAnswered || !currentPetQuizAnswer) return;
+      petQuizAnswered = true;
+
+      const isCorrect = selectedId === currentPetQuizAnswer.id;
+      const buttons = document.querySelectorAll('#pet-quiz-options button');
+      buttons.forEach((btn) => {
+        const id = btn.dataset.optId;
+        btn.disabled = true;
+        if (id === currentPetQuizAnswer.id) {
+          btn.className = `py-3.5 px-3 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-base font-bold text-emerald-700 ${activeLang === 'zh' ? 'hanzi-font' : ''}`;
+        } else if (id === selectedId && !isCorrect) {
+          btn.className = `py-3.5 px-3 rounded-2xl bg-red-50 border-2 border-red-400 text-base font-bold text-red-600 ${activeLang === 'zh' ? 'hanzi-font' : ''}`;
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const feedback = document.getElementById('pet-quiz-feedback');
+      if (isCorrect) {
+        feedback.className = 'rounded-xl px-3 py-2 text-xs font-semibold text-center bg-emerald-50 text-emerald-700 border border-emerald-200';
+        feedback.textContent = `정답이에요! '${currentPetQuizAnswer.hanzi}' 🎉 (+기분 15, +경험치 5)`;
+        petState.hunger = Math.max(10, petState.hunger - 2);
+        grantPetReward(0, 5, 15, '퀴즈 정답! 너무 재밌어요! 🎉');
+        triggerPetAnimation('jump', '🎉');
+      } else {
+        feedback.className = 'rounded-xl px-3 py-2 text-xs font-semibold text-center bg-red-50 text-red-600 border border-red-200';
+        feedback.textContent = `아쉬워요! 정답은 '${currentPetQuizAnswer.hanzi}'예요.`;
+        petState.hunger = Math.max(10, petState.hunger - 2);
+        savePetState();
+        renderPetUI('괜찮아! 다음 문제는 맞힐 수 있어! 💪');
+        triggerPetAnimation('eat', '💦');
+      }
+    }
+
+    function closePetQuizModal() {
+      document.getElementById('pet-quiz-modal').classList.add('hidden');
+      currentPetQuizAnswer = null;
+      petQuizAnswered = false;
+    }
+
+    function renderPetUI(customMsg) {
+      const info = PET_SPECIES_INFO.cat;
+      const emojiEl = document.getElementById('pet-emoji');
+      if (!emojiEl) return;
+
+      emojiEl.innerHTML = getPetSvg('cat', petState.level || 1, 'main_cat');
+      const catChoice = document.getElementById('pet-choice-cat');
+      if (catChoice) catChoice.innerHTML = getPetSvg('cat', petState.level || 1, 'modal_cat');
+
+      document.getElementById('pet-name-display').textContent = petState.name || info.defaultName;
+      document.getElementById('pet-species-label').textContent = `${getPetStageLabel(petState.level || 1)} ${info.label}`;
+      document.getElementById('pet-level-badge').textContent = `Lv.${petState.level}`;
+      document.getElementById('pet-coins').textContent = petState.coins;
+
+      document.getElementById('pet-hunger-bar').style.width = `${petState.hunger}%`;
+      document.getElementById('pet-hunger-val').textContent = `${petState.hunger}%`;
+      document.getElementById('pet-mood-bar').style.width = `${petState.mood}%`;
+      document.getElementById('pet-mood-val').textContent = `${petState.mood}%`;
+      document.getElementById('pet-exp-bar').style.width = `${petState.exp}%`;
+      document.getElementById('pet-exp-val').textContent = `${petState.exp}%`;
+
+      if (customMsg) {
+        document.getElementById('pet-status-msg').textContent = customMsg;
+      }
+    }
+
+    function openPetSettingsModal() {
+      document.getElementById('pet-name-input').value = petState.name || '애옹이';
+      const catChoice = document.getElementById('pet-choice-cat');
+      if (catChoice) catChoice.innerHTML = getPetSvg('cat', petState.level || 1, 'modal_cat');
+      document.getElementById('pet-settings-modal').classList.remove('hidden');
+    }
+
+    function closePetSettingsModal() {
+      document.getElementById('pet-settings-modal').classList.add('hidden');
+    }
+
+    function savePetSettings() {
+      const nameInput = document.getElementById('pet-name-input').value.trim();
+      petState.species = 'cat';
+      petState.name = nameInput || '애옹이';
+      savePetState();
+      renderPetUI(`안녕! 나는 ${petState.name}(이)야!`);
+      closePetSettingsModal();
+      showToast(`🐱 ${petState.name}(으)로 저장했습니다.`);
+    }
+
+    function addStudyCardCount(count = 1) {
+      const todayLog = ensureTodayLog();
+      todayLog.cards += count;
+      saveLogs();
+      renderFlashcardTodayCount();
+      renderStats();
+    }
+
+    function formatMinutesShort(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      if (mins < 60) return `${mins}분`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h}시간` : `${h}시간 ${m}분`;
+    }
+
+    function formatClock(totalSeconds) {
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 2200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      confirmModalAction = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmModalAction = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof confirmModalAction === 'function') {
+        confirmModalAction();
+      }
+      closeConfirmModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractHanziChars(wordText) {
+      const cleaned = wordText.replace(/\s+/g, '');
+      const chars = Array.from(cleaned);
+      return [...new Set(chars)];
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['words', 'hanzi', 'flashcard', 'timer'].forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#111827]', isActive);
+        btn.classList.toggle('text-gray-400', !isActive);
+        btn.querySelector('span').classList.toggle('font-semibold', isActive);
+        btn.querySelector('span').classList.toggle('font-medium', !isActive);
+      });
+
+      if (tabName === 'hanzi') renderHanziGroups();
+      if (tabName === 'flashcard') {
+        updateFlashcardScopeDropdown();
+        renderFlashcard();
+      }
+      if (tabName === 'timer') renderStats();
+
+      updateMiniTimerBar();
+    }
+
+    function updateHeaderSummary() {
+      const todayLog = logs[getTodayKey(0)] || { seconds: 0, cards: 0 };
+      document.getElementById('header-today-time').textContent = formatMinutesShort(todayLog.seconds);
+    }
+
+    document.getElementById('input-hanzi').addEventListener('input', (e) => {
+      if (activeLang !== 'zh') return;
+      const hanziVal = e.target.value.trim();
+      const pinyinInput = document.getElementById('input-pinyin');
+      if (!hanziVal) {
+        pinyinInput.value = '';
+        return;
+      }
+      if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+        try {
+          pinyinInput.value = window.pinyinPro.pinyin(hanziVal, {
+            toneType: 'symbol',
+            type: 'string',
+          });
+        } catch (err) {
+          console.error('병음 변환 오류:', err);
+        }
+      }
+    });
+
+    document.getElementById('add-word-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const hanzi = document.getElementById('input-hanzi').value.trim();
+      let pinyin = document.getElementById('input-pinyin').value.trim();
+      const meaning = document.getElementById('input-meaning').value.trim();
+      const note = document.getElementById('input-note').value.trim();
+
+      if (activeLang === 'zh' && !pinyin && window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+        try {
+          pinyin = window.pinyinPro.pinyin(hanzi, { toneType: 'symbol', type: 'string' });
+        } catch (err) {
+          console.error('병음 변환 오류:', err);
+        }
+      }
+
+      if (!hanzi || !meaning) return;
+
+      const newWord = {
+        id: 'w_' + Date.now(),
+        hanzi,
+        pinyin,
+        meaning,
+        note,
+        status: 'review',
+        createdAt: Date.now(),
+      };
+
+      words.unshift(newWord);
+      saveWords();
+
+      const firstCh = getFirstChar(hanzi);
+      if (firstCh) {
+        const count = words.filter((w) => getFirstChar(w.hanzi) === firstCh).length;
+        if (count >= 2) expandedHanzi.add(firstCh);
+      }
+
+      e.target.reset();
+      renderWords();
+      renderStats();
+      updateFlashcardScopeDropdown();
+      showToast(`'${hanzi}' 저장 완료! 앞글자 '${firstCh}'로 자동 묶였습니다.`);
+    });
+
+    document.getElementById('word-search-input').addEventListener('input', () => {
+      renderWords();
+    });
+
+    function setWordFilter(filter) {
+      currentWordFilter = filter;
+      document.querySelectorAll('#word-filter-buttons .filter-chip').forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        if (active) {
+          btn.className = 'filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#1F2937] text-white';
+        } else {
+          btn.className = 'filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]';
+        }
+      });
+      renderWords();
+    }
+
+    function toggleWordStatus(id) {
+      const target = words.find((w) => w.id === id);
+      if (!target) return;
+      if (target.status === 'known') {
+        resetSrs(target);
+        showToast('복습 필요로 변경했습니다.');
+      } else {
+        target.status = 'known';
+        const msg = applySrsKnown(target);
+        showToast(msg);
+      }
+      saveWords();
+      renderWords();
+      updateFlashcardScopeDropdown();
+      if (currentTab === 'hanzi') renderHanziGroups();
+    }
+
+    function deleteWord(id) {
+      const target = words.find((w) => w.id === id);
+      if (!target) return;
+      openConfirmModal('단어 삭제', `'${target.hanzi} (${target.meaning})' 단어를 삭제할까요?`, () => {
+        words = words.filter((w) => w.id !== id);
+        saveWords();
+        renderWords();
+        renderHanziGroups();
+        updateFlashcardScopeDropdown();
+        buildFlashcardDeck();
+        renderStats();
+        showToast('단어가 삭제되었습니다.');
+      });
+    }
+
+    function renderWords() {
+      const query = document.getElementById('word-search-input').value.trim().toLowerCase();
+      const container = document.getElementById('word-list-container');
+
+      const filtered = words.filter((w) => {
+        if (currentWordFilter === 'due') {
+          if (!getWordDueStatus(w).isDue) return false;
+        }
+        if (currentWordFilter === 'review' && w.status !== 'review') return false;
+        if (currentWordFilter === 'known' && w.status !== 'known') return false;
+        if (!query) return true;
+        return (
+          w.hanzi.toLowerCase().includes(query) ||
+          w.pinyin.toLowerCase().includes(query) ||
+          w.meaning.toLowerCase().includes(query) ||
+          (w.note && w.note.toLowerCase().includes(query))
+        );
+      });
+
+      document.getElementById('word-count-label').textContent = `총 ${filtered.length}개`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center bg-[#F5F6F8] rounded-2xl border border-[#E5E7EB]">
+            <p class="text-sm font-medium text-gray-500">표시할 단어가 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((w) => {
+          const isKnown = w.status === 'known';
+          const dueInfo = getWordDueStatus(w);
+          let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-medium">복습 필요</span>';
+          if (isKnown) {
+            if (dueInfo.isDue) {
+              statusBadge = `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 text-[11px] font-semibold">${escapeHtml(dueInfo.label)}</span>`;
+            } else if ((w.srsStage || 0) >= SRS_INTERVALS.length) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-semibold">마스터</span>';
+            } else {
+              statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">${escapeHtml(dueInfo.label)}</span>`;
+            }
+          }
+          const firstCh = getFirstChar(w.hanzi);
+          const groupCount = firstCh ? words.filter((item) => getFirstChar(item.hanzi) === firstCh).length : 0;
+          const hanziFontClass = activeLang === 'zh' ? 'hanzi-font' : '';
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] shadow-sm flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-lg font-bold text-[#111827] ${hanziFontClass}">${escapeHtml(w.hanzi)}</span>
+                  ${w.pinyin ? `<span class="text-xs font-medium text-[#2563EB]">${escapeHtml(w.pinyin)}</span>` : ''}
+                  ${statusBadge}
+                </div>
+                <p class="text-sm text-gray-700 mt-1">${escapeHtml(w.meaning)}</p>
+                ${w.note ? `<p class="text-xs text-gray-500 mt-1 leading-relaxed">📝 ${escapeHtml(w.note)}</p>` : ''}
+                ${
+                  firstCh
+                    ? `<button onclick="expandedHanzi.add('${escapeHtml(firstCh)}'); switchTab('hanzi');" class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-[#2563EB] text-[11px] font-medium hover:bg-blue-100 transition">
+                        앞글자 ${escapeHtml(firstCh)} ${groupCount}
+                      </button>`
+                    : ''
+                }
+              </div>
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <button
+                  onclick="toggleWordStatus('${escapeHtml(w.id)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    isKnown
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-[#1F2937] text-white hover:bg-black'
+                  }"
+                >
+                  ${isKnown ? (dueInfo.isDue ? '복습 완료' : '복습으로') : '외웠어요'}
+                </button>
+                <button onclick="deleteWord('${escapeHtml(w.id)}')" class="text-[11px] text-gray-400 hover:text-red-500 transition">삭제</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function buildHanziMap() {
+      const map = new Map();
+      words.forEach((w) => {
+        const ch = getFirstChar(w.hanzi);
+        if (!ch) return;
+        if (!map.has(ch)) map.set(ch, []);
+        map.get(ch).push(w);
+      });
+      return Array.from(map.entries()).sort((a, b) => {
+        if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+        return a[0].localeCompare(b[0]);
+      });
+    }
+
+    function toggleHanziOnlyMulti() {
+      showOnlyMultiHanzi = !showOnlyMultiHanzi;
+      const btn = document.getElementById('hanzi-multi-toggle');
+      if (btn) {
+        btn.textContent = showOnlyMultiHanzi ? '전체 보기' : '2개 이상만 보기';
+      }
+      renderHanziGroups();
+    }
+
+    function toggleHanziGroup(ch) {
+      if (expandedHanzi.has(ch)) {
+        expandedHanzi.delete(ch);
+      } else {
+        expandedHanzi.add(ch);
+      }
+      renderHanziGroups();
+    }
+
+    document.getElementById('hanzi-search-input').addEventListener('input', () => {
+      renderHanziGroups();
+    });
+
+    function renderHanziGroups() {
+      const container = document.getElementById('hanzi-groups-container');
+      const countBadge = document.getElementById('hanzi-group-count');
+      if (!container || !countBadge) return;
+
+      const query = (document.getElementById('hanzi-search-input').value || '').trim().toLowerCase();
+      let groups = buildHanziMap();
+      if (showOnlyMultiHanzi) {
+        groups = groups.filter(([, list]) => list.length >= 2);
+      }
+      if (query) {
+        groups = groups.filter(([ch, list]) => {
+          if (ch.toLowerCase().includes(query)) return true;
+          return list.some(
+            (w) =>
+              w.hanzi.toLowerCase().includes(query) ||
+              (w.pinyin || '').toLowerCase().includes(query) ||
+              w.meaning.toLowerCase().includes(query)
+          );
+        });
+      }
+
+      countBadge.textContent = `${groups.length}글자`;
+      if (groups.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center bg-[#F5F6F8] rounded-2xl border border-[#E5E7EB]">
+            <p class="text-sm font-medium text-gray-500">조건에 맞는 앞글자 그룹이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const hanziFontClass = activeLang === 'zh' ? 'hanzi-font' : '';
+      container.innerHTML = groups
+        .map(([ch, list]) => {
+          const isOpen = expandedHanzi.has(ch);
+          return `
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-sm">
+              <button onclick="toggleHanziGroup('${escapeHtml(ch)}')" class="w-full px-4 py-3 flex items-center justify-between hover:bg-[#F5F6F8] transition">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-lg font-bold text-[#111827] ${hanziFontClass}">${escapeHtml(ch)}</span>
+                  <div class="text-left">
+                    <div class="text-sm font-semibold text-[#111827]">앞글자 '${escapeHtml(ch)}'</div>
+                    <div class="text-[11px] text-gray-500">${list.length}개의 단어</div>
+                  </div>
+                </div>
+                <span class="text-gray-400 text-sm transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
+              </button>
+              ${
+                isOpen
+                  ? `<div class="border-t border-[#E5E7EB] divide-y divide-[#F5F6F8] px-4 py-1 bg-[#FAFBFD]">
+                      ${list
+                        .map(
+                          (w) => `
+                          <div class="py-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-[#111827] ${hanziFontClass}">${escapeHtml(w.hanzi)}</span>
+                                ${w.pinyin ? `<span class="text-xs text-[#2563EB]">${escapeHtml(w.pinyin)}</span>` : ''}
+                              </div>
+                              <div class="text-xs text-gray-600 mt-0.5">${escapeHtml(w.meaning)}</div>
+                              ${w.note ? `<div class="text-[11px] text-gray-400 mt-0.5 truncate">📝 ${escapeHtml(w.note)}</div>` : ''}
+                            </div>
+                            <button onclick="toggleWordStatus('${escapeHtml(w.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 ${
+                              w.status === 'known'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-white text-gray-600 border border-[#E5E7EB]'
+                            }">
+                              ${w.status === 'known' ? '외움' : '복습'}
+                            </button>
+                          </div>
+                        `
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateFlashcardScopeDropdown() {
+      const select = document.getElementById('fc-scope-select');
+      const currentVal = fcScope;
+      const hanziGroups = buildHanziMap();
+      const knownCount = words.filter((w) => w.status === 'known').length;
+      const dueCount = words.filter((w) => getWordDueStatus(w).isDue).length;
+
+      let optionsHtml = `
+        <option value="all">전체 단어 (${words.length}개)</option>
+        <option value="due">오늘 복습할 단어 · 1·3·7·14·30 (${dueCount}개)</option>
+        <option value="review">복습 필요한 단어만 (${words.filter((w) => w.status === 'review').length}개)</option>
+        <option value="known">외웠어요 폴더 (${knownCount}개)</option>
+      `;
+
+      const folderCountEl = document.getElementById('fc-known-folder-count');
+      if (folderCountEl) folderCountEl.textContent = `${knownCount}개`;
+
+      if (hanziGroups.length > 0) {
+        optionsHtml += `<optgroup label="앞글자별 선택">`;
+        hanziGroups.forEach(([ch, list]) => {
+          optionsHtml += `<option value="hanzi:${escapeHtml(ch)}">앞글자 '${escapeHtml(ch)}' (${list.length}개)</option>`;
+        });
+        optionsHtml += `</optgroup>`;
+      }
+
+      select.innerHTML = optionsHtml;
+
+      const exists = Array.from(select.options).some((opt) => opt.value === currentVal);
+      if (exists) {
+        select.value = currentVal;
+      } else {
+        fcScope = 'all';
+        select.value = 'all';
+      }
+    }
+
+    function setFlashcardScope(scope) {
+      fcScope = scope;
+      document.getElementById('fc-scope-select').value = scope;
+      buildFlashcardDeck();
+      renderFlashcard();
+    }
+
+    function openKnownFolder() {
+      fcScope = 'known';
+      updateFlashcardScopeDropdown();
+      document.getElementById('fc-scope-select').value = 'known';
+      buildFlashcardDeck();
+      renderFlashcard();
+      showToast('외웠어요 폴더를 열었습니다.');
+    }
+
+    function handleFlashcardScopeChange() {
+      fcScope = document.getElementById('fc-scope-select').value;
+      buildFlashcardDeck();
+      renderFlashcard();
+    }
+
+    function buildFlashcardDeck() {
+      if (fcScope === 'all') {
+        fcAllDeck = [...words];
+      } else if (fcScope === 'due') {
+        fcAllDeck = words.filter((w) => getWordDueStatus(w).isDue);
+      } else if (fcScope === 'review') {
+        fcAllDeck = words.filter((w) => w.status === 'review');
+      } else if (fcScope === 'known') {
+        fcAllDeck = words.filter((w) => w.status === 'known');
+      } else if (fcScope.startsWith('hanzi:')) {
+        const ch = fcScope.replace('hanzi:', '');
+        fcAllDeck = words.filter((w) => getFirstChar(w.hanzi) === ch);
+      } else {
+        fcAllDeck = [...words];
+      }
+      fcBatchStart = 0;
+      fcDeck = fcAllDeck.slice(fcBatchStart, fcBatchStart + fcBatchSize);
+      fcIndex = 0;
+      fcIsFlipped = false;
+    }
+
+    function loadNextFlashcardBatch() {
+      const nextStart = fcBatchStart + fcBatchSize;
+      if (nextStart < fcAllDeck.length) {
+        fcBatchStart = nextStart;
+      } else {
+        fcBatchStart = 0;
+      }
+      fcDeck = fcAllDeck.slice(fcBatchStart, fcBatchStart + fcBatchSize);
+      fcIndex = 0;
+      fcIsFlipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcAllDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcAllDeck[i], fcAllDeck[j]] = [fcAllDeck[j], fcAllDeck[i]];
+      }
+      fcBatchStart = 0;
+      fcDeck = fcAllDeck.slice(0, fcBatchSize);
+      fcIndex = 0;
+      fcIsFlipped = false;
+      renderFlashcard();
+      showToast('카드를 무작위로 섞었습니다.');
+    }
+
+    function flipCard() {
+      if (fcDeck.length === 0) return;
+      fcIsFlipped = !fcIsFlipped;
+      document.getElementById('fc-card-inner').classList.toggle('is-flipped', fcIsFlipped);
+    }
+
+    function renderFlashcardTodayCount() {
+      const todayLog = logs[getTodayKey(0)] || { seconds: 0, cards: 0 };
+      document.getElementById('fc-today-cards').textContent = todayLog.cards;
+    }
+
+    function renderFlashcard() {
+      renderFlashcardTodayCount();
+      const folderCountEl = document.getElementById('fc-known-folder-count');
+      if (folderCountEl) {
+        folderCountEl.textContent = `${words.filter((w) => w.status === 'known').length}개`;
+      }
+
+      const cardArea = document.getElementById('fc-card-area');
+      const controls = document.getElementById('fc-controls');
+      const emptyState = document.getElementById('fc-empty-state');
+      const progressWrapper = document.getElementById('fc-progress-wrapper');
+
+      if (fcDeck.length === 0) {
+        cardArea.classList.add('hidden');
+        controls.classList.add('hidden');
+        progressWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      cardArea.classList.remove('hidden');
+      controls.classList.remove('hidden');
+      progressWrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      if (fcIndex >= fcDeck.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = fcDeck.length - 1;
+
+      const card = fcDeck[fcIndex];
+      const inner = document.getElementById('fc-card-inner');
+      inner.classList.toggle('is-flipped', fcIsFlipped);
+
+      const frontHanziEl = document.getElementById('fc-front-hanzi');
+      frontHanziEl.textContent = card.hanzi;
+      if (activeLang === 'en') {
+        frontHanziEl.classList.remove('hanzi-font', 'tracking-wider');
+        frontHanziEl.classList.add('tracking-normal');
+      } else {
+        frontHanziEl.classList.add('hanzi-font', 'tracking-wider');
+        frontHanziEl.classList.remove('tracking-normal');
+      }
+
+      const frontStatus = document.getElementById('fc-front-status');
+      if (card.status === 'known') {
+        const dueInfo = getWordDueStatus(card);
+        if (dueInfo.isDue) {
+          frontStatus.textContent = dueInfo.label;
+          frontStatus.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold mb-6 bg-blue-50 text-[#2563EB] border border-blue-200';
+        } else if ((card.srsStage || 0) >= SRS_INTERVALS.length) {
+          frontStatus.textContent = '마스터';
+          frontStatus.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold mb-6 bg-purple-50 text-purple-700 border border-purple-200';
+        } else {
+          frontStatus.textContent = dueInfo.label;
+          frontStatus.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium mb-6 bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      } else {
+        frontStatus.textContent = '복습 필요';
+        frontStatus.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium mb-6 bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      const backHanziSmallEl = document.getElementById('fc-back-hanzi-small');
+      backHanziSmallEl.textContent = card.hanzi;
+      backHanziSmallEl.classList.toggle('hanzi-font', activeLang === 'zh');
+
+      const backPinyinEl = document.getElementById('fc-back-pinyin');
+      backPinyinEl.textContent = card.pinyin;
+      backPinyinEl.classList.toggle('hidden', activeLang === 'en');
+
+      document.getElementById('fc-back-meaning').textContent = card.meaning;
+
+      const backNoteEl = document.getElementById('fc-back-note');
+      if (backNoteEl) {
+        if (card.note) {
+          backNoteEl.textContent = `📝 ${card.note}`;
+          backNoteEl.classList.remove('hidden');
+        } else {
+          backNoteEl.textContent = '';
+          backNoteEl.classList.add('hidden');
+        }
+      }
+
+      const pct = ((fcIndex + 1) / fcDeck.length) * 100;
+      const totalSets = Math.max(1, Math.ceil(fcAllDeck.length / fcBatchSize));
+      const currentSet = Math.floor(fcBatchStart / fcBatchSize) + 1;
+      const setLabel = totalSets > 1 ? ` · 세트 ${currentSet}/${totalSets}` : '';
+      document.getElementById('fc-progress-text').textContent = `${fcIndex + 1} / ${fcDeck.length}${setLabel}`;
+      document.getElementById('fc-progress-bar').style.width = `${pct}%`;
+    }
+
+    function markFlashcard(status) {
+      if (fcDeck.length === 0) return;
+      const current = fcDeck[fcIndex];
+      const target = words.find((w) => w.id === current.id);
+      if (target) {
+        if (status === 'known') {
+          const msg = applySrsKnown(target);
+          target.status = 'known';
+          current.status = 'known';
+          current.srsStage = target.srsStage;
+          current.nextReviewDate = target.nextReviewDate;
+          showToast(msg);
+        } else {
+          resetSrs(target);
+          current.status = 'review';
+          current.srsStage = 0;
+          current.nextReviewDate = null;
+        }
+        saveWords();
+      }
+      addStudyCardCount(1);
+      if (status === 'known') {
+        grantPetReward(0, 15, 5, '단어를 외워서 기분이 좋아요! ✨');
+      }
+      updateFlashcardScopeDropdown();
+      renderWords();
+
+      if (fcIndex >= fcDeck.length - 1) {
+        const hasMoreSets = fcBatchStart + fcBatchSize < fcAllDeck.length;
+        openConfirmModal(
+          '세트 학습 완료',
+          hasMoreSets
+            ? '현재 10장 세트를 모두 풀었어요! 새로운 카드들을 불러올까요?'
+            : '준비된 카드를 모두 풀었어요! 처음부터 새로운 카드로 다시 불러올까요?',
+          () => {
+            loadNextFlashcardBatch();
+            showToast('새로운 카드들을 불러왔습니다!');
+          }
+        );
+        return;
+      }
+
+      fcIsFlipped = false;
+      fcIndex += 1;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      if (fcDeck.length === 0) return;
+      addStudyCardCount(1);
+      if (fcIndex >= fcDeck.length - 1) {
+        const hasMoreSets = fcBatchStart + fcBatchSize < fcAllDeck.length;
+        openConfirmModal(
+          '세트 학습 완료',
+          hasMoreSets
+            ? '현재 10장 세트를 모두 풀었어요! 새로운 카드들을 불러올까요?'
+            : '준비된 카드를 모두 풀었어요! 처음부터 새로운 카드로 다시 불러올까요?',
+          () => {
+            loadNextFlashcardBatch();
+            showToast('새로운 카드들을 불러왔습니다!');
+          }
+        );
+        return;
+      }
+      fcIsFlipped = false;
+      fcIndex += 1;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcIsFlipped = false;
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function setTimerMode(mode) {
+      if (isTimerRunning) {
+        pauseTimer();
+      }
+      timerMode = mode;
+      const cdBtn = document.getElementById('mode-countdown-btn');
+      const swBtn = document.getElementById('mode-stopwatch-btn');
+      const presets = document.getElementById('countdown-presets');
+
+      if (mode === 'countdown') {
+        cdBtn.className = 'py-2 rounded-lg text-xs font-semibold transition bg-[#1F2937] text-white';
+        swBtn.className = 'py-2 rounded-lg text-xs font-semibold transition text-gray-500 hover:text-[#111827]';
+        presets.classList.remove('hidden');
+        document.getElementById('timer-subtext').textContent = '집중 시간을 설정하고 시작해 보세요';
+      } else {
+        swBtn.className = 'py-2 rounded-lg text-xs font-semibold transition bg-[#1F2937] text-white';
+        cdBtn.className = 'py-2 rounded-lg text-xs font-semibold transition text-gray-500 hover:text-[#111827]';
+        presets.classList.add('hidden');
+        document.getElementById('timer-subtext').textContent = '시간 제한 없이 순공 시간을 측정합니다';
+      }
+      updateTimerDisplay();
+    }
+
+    function setPresetMinutes(mins) {
+      if (isTimerRunning) pauseTimer();
+      countdownPresetSeconds = mins * 60;
+      timerRemainingSeconds = countdownPresetSeconds;
+      sessionAccumulatedSeconds = 0;
+      updateTimerDisplay();
+      showToast(`${mins}분 타이머로 설정되었습니다.`);
+    }
+
+    function applyCustomMinutes() {
+      const input = document.getElementById('custom-minutes-input');
+      const mins = parseInt(input.value, 10);
+      if (isNaN(mins) || mins < 1 || mins > 180) {
+        showToast('1분에서 180분 사이의 숫자를 입력해 주세요.');
+        return;
+      }
+      setPresetMinutes(mins);
+      input.value = '';
+    }
+
+    function updateTimerDisplay() {
+      const text = timerMode === 'countdown' ? formatClock(timerRemainingSeconds) : formatClock(stopwatchElapsedSeconds);
+      document.getElementById('timer-display').textContent = text;
+      document.getElementById('mini-timer-display').textContent = text;
+      document.getElementById('mini-timer-mode-label').textContent = timerMode === 'countdown' ? '집중 타이머' : '순공 스톱워치';
+    }
+
+    function updateMiniTimerBar() {
+      const bar = document.getElementById('mini-timer-bar');
+      const dot = document.getElementById('mini-timer-dot');
+      const toggleBtn = document.getElementById('mini-timer-toggle-btn');
+
+      const shouldShow = currentTab !== 'timer' && (isTimerRunning || sessionAccumulatedSeconds > 0);
+      bar.classList.toggle('hidden', !shouldShow);
+
+      dot.className = isTimerRunning ? 'w-2 h-2 rounded-full bg-[#2563EB] animate-pulse' : 'w-2 h-2 rounded-full bg-gray-400';
+      toggleBtn.textContent = isTimerRunning ? '일시정지' : '재개';
+    }
+
+    function startTimer() {
+      if (isTimerRunning) return;
+      if (timerMode === 'countdown' && timerRemainingSeconds <= 0) {
+        timerRemainingSeconds = countdownPresetSeconds;
+      }
+      isTimerRunning = true;
+      document.getElementById('timer-toggle-btn').textContent = '일시정지';
+      document.getElementById('timer-subtext').textContent = timerMode === 'countdown' ? '집중 중입니다 (자동 저장 중)...' : '순공 시간 측정 중 (자동 저장 중)...';
+
+      timerInterval = setInterval(() => {
+        sessionAccumulatedSeconds += 1;
+        addStudySeconds(1);
+
+        if (timerMode === 'countdown') {
+          if (timerRemainingSeconds > 0) {
+            timerRemainingSeconds -= 1;
+            updateTimerDisplay();
+          }
+          if (timerRemainingSeconds <= 0) {
+            pauseTimer();
+            const savedSec = sessionAccumulatedSeconds;
+            sessionAccumulatedSeconds = 0;
+            timerRemainingSeconds = countdownPresetSeconds;
+            updateTimerDisplay();
+            updateMiniTimerBar();
+            showToast(`목표 시간 달성! ${formatMinutesShort(savedSec)} 자동 저장되었습니다.`);
+          }
+        } else {
+          stopwatchElapsedSeconds += 1;
+          updateTimerDisplay();
+        }
+      }, 1000);
+
+      updateMiniTimerBar();
+    }
+
+    function pauseTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-toggle-btn').textContent = '시작';
+      document.getElementById('timer-subtext').textContent = '일시정지됨';
+      updateMiniTimerBar();
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      sessionAccumulatedSeconds = 0;
+      timerRemainingSeconds = countdownPresetSeconds;
+      stopwatchElapsedSeconds = 0;
+      updateTimerDisplay();
+      document.getElementById('timer-subtext').textContent = timerMode === 'countdown' ? '집중 시간을 설정하고 시작해 보세요' : '시간 제한 없이 순공 시간을 측정합니다';
+      updateMiniTimerBar();
+    }
+
+    function completeStudySession() {
+      const savedSec = sessionAccumulatedSeconds;
+      resetTimer();
+      if (savedSec > 0) {
+        showToast(`이번 세션 ${formatMinutesShort(savedSec)} 저장 완료!`);
+      } else {
+        showToast('타이머를 초기화했습니다.');
+      }
+    }
+
+    function renderStats() {
+      const todayKey = getTodayKey(0);
+      const todayLog = logs[todayKey] || { seconds: 0, cards: 0 };
+
+      const statTodayTime = document.getElementById('stat-today-time');
+      const statTodayCards = document.getElementById('stat-today-cards');
+      const statTotalWords = document.getElementById('stat-total-words');
+      if (statTodayTime) statTodayTime.textContent = formatMinutesShort(todayLog.seconds);
+      if (statTodayCards) statTodayCards.textContent = `${todayLog.cards}장`;
+      if (statTotalWords) statTotalWords.textContent = `${words.length}개`;
+
+      const weeklyChart = document.getElementById('weekly-chart');
+      const weeklyTotalLabel = document.getElementById('weekly-total-label');
+      if (weeklyChart && weeklyTotalLabel) {
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const days = [];
+        let maxSec = 60;
+        let weeklyTotalSec = 0;
+
+        for (let i = -6; i <= 0; i++) {
+          const key = getTodayKey(i);
+          const d = new Date();
+          d.setDate(d.getDate() + i);
+          const sec = (logs[key] && logs[key].seconds) || 0;
+          if (sec > maxSec) maxSec = sec;
+          weeklyTotalSec += sec;
+          days.push({
+            key,
+            label: i === 0 ? '오늘' : dayNames[d.getDay()],
+            sec,
+            isToday: i === 0,
+          });
+        }
+
+        weeklyTotalLabel.textContent = `주간 총 ${formatMinutesShort(weeklyTotalSec)}`;
+        weeklyChart.innerHTML = days
+          .map((item) => {
+            const pct = item.sec > 0 ? Math.max(8, Math.round((item.sec / maxSec) * 100)) : 4;
+            const barColor = item.isToday ? 'bg-[#2563EB]' : item.sec > 0 ? 'bg-[#1F2937]' : 'bg-[#E5E7EB]';
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="text-[10px] text-gray-400 tabular-nums">${item.sec > 0 ? Math.floor(item.sec / 60) + 'm' : ''}</div>
+                <div class="w-full max-w-[28px] bg-[#F5F6F8] rounded-full h-20 flex items-end overflow-hidden">
+                  <div class="w-full ${barColor} rounded-full transition-all duration-300" style="height: ${pct}%;"></div>
+                </div>
+                <div class="text-[11px] font-medium ${item.isToday ? 'text-[#2563EB] font-bold' : 'text-gray-500'}">${item.label}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      renderCalendar();
+    }
+
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function goToTodayCalendar() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      calSelectedDateKey = getTodayKey(0);
+      renderCalendar();
+    }
+
+    function selectCalendarDate(dateKey) {
+      calSelectedDateKey = dateKey;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('calendar-month-title');
+      const gridEl = document.getElementById('calendar-grid');
+      if (!titleEl || !gridEl) return;
+
+      titleEl.textContent = `${calYear}년 ${calMonth + 1}월`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = getTodayKey(0);
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const log = logs[key];
+        const hasStudy = log && (log.seconds > 0 || log.cards > 0);
+        const isSelected = key === calSelectedDateKey;
+        const isToday = key === todayKey;
+
+        let cellClass = 'h-9 rounded-xl text-xs font-medium flex flex-col items-center justify-center transition ';
+        if (isSelected) {
+          cellClass += 'bg-[#1F2937] text-white font-bold';
+        } else if (isToday) {
+          cellClass += 'bg-[#2563EB]/10 text-[#2563EB] font-bold';
+        } else {
+          cellClass += 'text-[#111827] hover:bg-[#F5F6F8]';
+        }
+
+        html += `
+          <button onclick="selectCalendarDate('${key}')" class="${cellClass}">
+            <span class="tabular-nums leading-none">${d}</span>
+            ${hasStudy ? `<span class="w-1 h-1 rounded-full mt-1 ${isSelected ? 'bg-amber-300' : 'bg-[#2563EB]'}"></span>` : ''}
+          </button>
+        `;
+      }
+      gridEl.innerHTML = html;
+
+      const detailDateEl = document.getElementById('cal-detail-date');
+      const detailSummaryEl = document.getElementById('cal-detail-summary');
+      if (detailDateEl && detailSummaryEl) {
+        detailDateEl.textContent = calSelectedDateKey;
+        const selLog = logs[calSelectedDateKey];
+        if (selLog && (selLog.seconds > 0 || selLog.cards > 0)) {
+          detailSummaryEl.textContent = `${formatMinutesShort(selLog.seconds)} · 카드 ${selLog.cards}장`;
+        } else {
+          detailSummaryEl.textContent = '기록 없음';
+        }
+      }
+    }
+
+    function initApp() {
+      loadData();
+      try {
+        const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        logs = savedLogs ? JSON.parse(savedLogs) : createDefaultLogs();
+        if (!savedLogs) saveLogs();
+      } catch (e) {
+        logs = createDefaultLogs();
+      }
+      applyLanguageUI();
+      updateHeaderSummary();
+      renderWords();
+      renderHanziGroups();
+      updateFlashcardScopeDropdown();
+      buildFlashcardDeck();
+      renderFlashcard();
+      updateTimerDisplay();
+      renderPetUI();
+      renderStats();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
