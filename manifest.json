@@ -1,0 +1,1 @@
+{ "name": "단어천재! - 단어 암기 & 공부 타이머", "short_name": "단어천재!", "description": "중국어·영어·한국어 단어장과 애옹이 공부 타이머", "start_url": "./index.html", "display": "standalone", "orientation": "portrait", "background_color": "#DC2626", "theme_color": "#DC2626", "icons": \[ { "src": "./icon.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } \] }
