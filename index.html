@@ -407,6 +407,10 @@
           <input id="auth-nick" type="text" placeholder="닉네임 (회원가입 시)" class="hidden w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
           <input id="auth-email" type="email" placeholder="이메일" class="w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
           <input id="auth-pw" type="password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
+          <label id="auth-remember-wrap" class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none px-0.5">
+            <input id="auth-remember-email" type="checkbox" class="rounded border-[#E5E7EB] text-[#1F2937] focus:ring-[#2563EB]/30" />
+            <span>아이디(이메일) 저장</span>
+          </label>
           <button id="auth-submit-btn" onclick="submitSupabaseAuth()" class="w-full py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">로그인</button>
           <p id="auth-msg" class="text-xs text-red-600 min-h-[1rem]"></p>
         </div>
@@ -537,6 +541,17 @@
 
     function openAuthModal() {
       renderAuthUI();
+      const savedEmail = localStorage.getItem(STORAGE_KEYS.SAVED_EMAIL) || '';
+      const emailInput = document.getElementById('auth-email');
+      const rememberCb = document.getElementById('auth-remember-email');
+      if (emailInput && rememberCb) {
+        if (savedEmail) {
+          emailInput.value = savedEmail;
+          rememberCb.checked = true;
+        } else {
+          rememberCb.checked = false;
+        }
+      }
       document.getElementById('auth-modal').classList.remove('hidden');
     }
     function closeAuthModal() {
@@ -547,6 +562,8 @@
       authMode = mode;
       const isSignup = mode === 'signup';
       document.getElementById('auth-nick').classList.toggle('hidden', !isSignup);
+      const remWrap = document.getElementById('auth-remember-wrap');
+      if (remWrap) remWrap.classList.toggle('hidden', isSignup);
       document.getElementById('auth-submit-btn').textContent = isSignup ? '회원가입' : '로그인';
       document.getElementById('auth-mode-login').className = isSignup ? 'py-1.5 rounded-lg text-xs font-medium text-gray-500' : 'py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm';
       document.getElementById('auth-mode-signup').className = isSignup ? 'py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm' : 'py-1.5 rounded-lg text-xs font-medium text-gray-500';
@@ -589,6 +606,12 @@
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          const rememberCb = document.getElementById('auth-remember-email');
+          if (rememberCb && rememberCb.checked) {
+            localStorage.setItem(STORAGE_KEYS.SAVED_EMAIL, email);
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.SAVED_EMAIL);
+          }
           supabaseUser = { id: data.user.id, email: data.user.email, nickname: data.user.user_metadata?.nickname || data.user.email.split('@')[0] };
           renderAuthUI();
           closeAuthModal();
@@ -708,6 +731,7 @@
       KO_WORDS: 'hanzilink_words_ko',
       LOGS: 'hanzilink_study_logs',
       PET: 'hanzilink_pet_state',
+      SAVED_EMAIL: 'hanzilink_saved_email',
     };
 
     const LANG_CONFIG = {
