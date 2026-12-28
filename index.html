@@ -250,6 +250,11 @@
           <button onclick="submitCommunityPost()" class="w-full py-2.5 rounded-xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black transition">글 올리기</button>
         </div>
         <div id="comm-list" class="space-y-2.5"></div>
+        <div id="comm-pagination" class="hidden flex items-center justify-between pt-1">
+          <button id="comm-prev-btn" onclick="changeCommunityPage(-1)" class="px-3.5 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition">← 이전</button>
+          <span id="comm-page-info" class="text-xs font-medium text-gray-500 tabular-nums">1 / 1 페이지</span>
+          <button id="comm-next-btn" onclick="changeCommunityPage(1)" class="px-3.5 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition">다음 →</button>
+        </div>
       </section>
 
       <section id="tab-timer" class="hidden space-y-5 animate-fade-in">
@@ -457,6 +462,9 @@
     let supabaseUser = null;
     let authMode = 'login';
     let communityPosts = [];
+    let communityPage = 1;
+    const COMMUNITY_PAGE_SIZE = 10;
+    let communityTotalCount = 0;
     let syncTimers = { words: null, logs: null, pet: null };
 
     function getSupabaseClient() {
@@ -631,20 +639,50 @@
       showToast('로그아웃되었습니다.');
     }
 
-    async function loadCommunityPosts() {
+    function changeCommunityPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(communityTotalCount / COMMUNITY_PAGE_SIZE));
+      const next = Math.max(1, Math.min(totalPages, communityPage + delta));
+      if (next === communityPage) return;
+      loadCommunityPosts(next);
+    }
+    function renderCommunityPagination() {
+      const wrap = document.getElementById('comm-pagination');
+      const info = document.getElementById('comm-page-info');
+      const prevBtn = document.getElementById('comm-prev-btn');
+      const nextBtn = document.getElementById('comm-next-btn');
+      if (!wrap || !info || !prevBtn || !nextBtn) return;
+      const totalPages = Math.max(1, Math.ceil(communityTotalCount / COMMUNITY_PAGE_SIZE));
+      if (communityTotalCount === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      info.textContent = `${communityPage} / ${totalPages} 페이지 (총 ${communityTotalCount}개)`;
+      prevBtn.disabled = communityPage <= 1;
+      nextBtn.disabled = communityPage >= totalPages;
+    }
+    async function loadCommunityPosts(page = communityPage) {
       const sb = getSupabaseClient();
       const list = document.getElementById('comm-list');
       if (!list) return;
       if (!sb) { list.innerHTML = '<div class="p-4 text-xs text-gray-500">Supabase 연결이 필요합니다.</div>'; return; }
-      const { data, error } = await sb
+      communityPage = Math.max(1, page);
+      const from = (communityPage - 1) * COMMUNITY_PAGE_SIZE;
+      const to = from + COMMUNITY_PAGE_SIZE - 1;
+      const { data, count, error } = await sb
         .from('posts')
-        .select('id, author_id, lang, title, body, created_at, profiles(nickname)')
+        .select('id, author_id, lang, title, body, created_at, profiles(nickname)', { count: 'exact' })
         .eq('is_hidden', false)
         .order('created_at', { ascending: false })
-        .limit(30);
+        .range(from, to);
       if (error) {
         list.innerHTML = `<div class="p-4 text-xs text-red-500">불러오기 실패: ${escapeHtml(error.message)}</div>`;
         return;
+      }
+      communityTotalCount = typeof count === 'number' ? count : (data ? data.length : 0);
+      const totalPages = Math.max(1, Math.ceil(communityTotalCount / COMMUNITY_PAGE_SIZE));
+      if (communityPage > totalPages && communityTotalCount > 0) {
+        return loadCommunityPosts(totalPages);
       }
       communityPosts = data || [];
       list.innerHTML = communityPosts.length
@@ -666,6 +704,7 @@
           `;
           }).join('')
         : '<div class="py-10 text-center bg-[#F5F6F8] rounded-2xl border border-[#E5E7EB] text-xs text-gray-500">아직 올라온 글이 없습니다.</div>';
+      renderCommunityPagination();
     }
     async function submitCommunityPost() {
       if (!supabaseUser) { openAuthModal(); return; }
@@ -687,7 +726,7 @@
       document.getElementById('comm-body').value = '';
       document.getElementById('comm-pw').value = '';
       showToast('글이 등록되었습니다!');
-      loadCommunityPosts();
+      loadCommunityPosts(1);
     }
     async function editCommunityPost(postId, isMine) {
       const sb = getSupabaseClient();
