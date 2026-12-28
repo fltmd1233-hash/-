@@ -2,1152 +2,351 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>단어천재! - 중국어 단어 암기 & 공부 타이머</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#DC2626" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="단어천재!" />
-  <link rel="apple-touch-icon" href="./icon.png?v=3" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/pinyin-pro"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>단어천재! 커뮤니티 (비밀번호 등록/수정/삭제 연동)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #667085;
+      --primary: #4f46e5;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
-      background-color: #FFFFFF;
-      color: #111827;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    .hanzi-font {
-      font-family: 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
     }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
-    .perspective-1000 { perspective: 1000px; }
-    .flip-card-inner {
-      position: relative;
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, textarea, select {
       width: 100%;
-      height: 100%;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 8px;
     }
-    .flip-card-inner.is-flipped { transform: rotateY(180deg); }
-    .flip-card-front, .flip-card-back {
-      position: absolute;
-      inset: 0;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      border-radius: 1.5rem;
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
     }
-    .flip-card-back { transform: rotateY(180deg); }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    button.secondary { background: #e5e7eb; color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    .status {
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      background: #eef2ff;
+      color: #3730a3;
+      display: none;
     }
-    .animate-fade-in { animation: fadeInUp 0.25s ease-out; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    @keyframes petIdleBob {
-      0%, 100% { transform: translateY(0) scale(1, 1); }
-      50% { transform: translateY(-4px) scale(1.04, 0.97); }
+    .status.error { background: #fef2f2; color: #b91c1c; }
+    .post {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
     }
-    .pet-idle { animation: petIdleBob 1.9s ease-in-out infinite; display: inline-block; }
+    .post:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .post-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .post-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .post-body { white-space: pre-wrap; margin-bottom: 10px; font-size: 14px; }
+    .hidden { display: none; }
   </style>
 </head>
-<body class="min-h-screen bg-white text-[#111827] flex justify-center">
-  <div class="w-full max-w-md min-h-screen flex flex-col bg-white sm:border-x sm:border-[#E5E7EB] relative">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
-      <div class="px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div id="header-lang-icon" class="w-8 h-8 rounded-xl bg-[#DC2626] text-white flex items-center justify-center font-bold text-sm hanzi-font shadow-sm shrink-0">汉</div>
-          <div class="min-w-0">
-            <h1 id="header-app-title" class="text-[15px] font-bold tracking-tight text-[#111827] leading-tight truncate">단어천재!</h1>
-            <p id="header-app-subtitle" class="text-[11px] text-gray-400 leading-tight truncate">중국어 단어 & 공부 타이머</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="header-auth-btn" onclick="openAuthModal()" class="px-2.5 py-1.5 rounded-full bg-[#F5F6F8] border border-[#E5E7EB] hover:bg-gray-100 transition text-[11px] font-semibold text-[#111827] shrink-0">로그인</button>
-          <button id="header-study-badge" onclick="switchTab('timer')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F6F8] border border-[#E5E7EB] hover:bg-gray-100 transition text-xs font-medium text-[#1F2937] shrink-0">
-            <svg class="w-3.5 h-3.5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
-            </svg>
-            <span>오늘 <strong id="header-today-time" class="tabular-nums font-semibold">0분</strong></span>
-          </button>
-        </div>
+<body>
+  <div class="wrap">
+    <h1>단어천재! 커뮤니티</h1>
+    <p class="sub">비밀번호 등록 · 본인/비밀번호 수정 · 삭제 RPC 연동 버전</p>
+
+    <!-- Supabase 설정 -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <strong>Supabase 연결 설정</strong>
+        <button class="secondary" type="button" onclick="saveConfig()">설정 저장 및 연결</button>
       </div>
-
-      <div id="mini-timer-bar" class="hidden px-4 py-2 bg-[#F5F6F8] border-t border-[#E5E7EB] flex items-center justify-between text-xs animate-fade-in">
-        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('timer')">
-          <span id="mini-timer-dot" class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
-          <span class="text-gray-500 font-medium" id="mini-timer-mode-label">집중 타이머</span>
-          <span id="mini-timer-display" class="font-bold text-[#111827] tabular-nums text-sm">25:00</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="mini-timer-toggle-btn" onclick="toggleTimer()" class="px-2.5 py-1 rounded-lg bg-[#1F2937] text-white font-medium hover:bg-black transition">일시정지</button>
-          <button onclick="switchTab('timer')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-gray-600 hover:text-[#111827] transition">열기</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="flex-1 px-4 pt-4 pb-24 overflow-y-auto">
-      <section id="tab-words" class="space-y-4 animate-fade-in">
-        <div class="grid grid-cols-3 p-1 rounded-2xl bg-[#F5F6F8] border border-[#E5E7EB]">
-          <button id="lang-btn-zh" onclick="switchLanguage('zh')" class="py-1.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 bg-white text-[#111827] shadow-sm">🇨🇳 중국어</button>
-          <button id="lang-btn-en" onclick="switchLanguage('en')" class="py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]">🇺🇸 영어</button>
-          <button id="lang-btn-ko" onclick="switchLanguage('ko')" class="py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]">🇰🇷 한국어</button>
-        </div>
-
-        <div class="bg-[#F5F6F8] rounded-2xl p-4 border border-[#E5E7EB]">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-[#111827]">새 단어 추가</h2>
-            <span class="text-[11px] text-gray-500">앞글자(첫 글자) 기준으로 자동 묶기</span>
-          </div>
-          <form id="add-word-form" class="space-y-2.5">
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="input-hanzi" placeholder="한자 (예: 爱情)" required class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm hanzi-font focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-              <input type="text" id="input-pinyin" placeholder="병음 (선택, 예: àiqíng)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-            </div>
-            <div class="flex gap-2">
-              <input type="text" id="input-meaning" placeholder="한국어 뜻 (예: 사랑)" required class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition whitespace-nowrap">저장</button>
-            </div>
-            <input type="text" id="input-note" placeholder="비고 / 예문 (선택, 예: 주로 연인 사이에서 사용)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-          </form>
-        </div>
-
-        <div class="space-y-2.5">
-          <div class="relative">
-            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"></path>
-            </svg>
-            <input type="text" id="word-search-input" placeholder="한자, 병음, 뜻으로 검색..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5" id="word-filter-buttons">
-              <button data-filter="all" onclick="setWordFilter('all')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#1F2937] text-white">전체</button>
-              <button data-filter="due" onclick="setWordFilter('due')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">오늘 복습</button>
-              <button data-filter="review" onclick="setWordFilter('review')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">복습 필요</button>
-              <button data-filter="known" onclick="setWordFilter('known')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]">외움</button>
-            </div>
-            <span id="word-count-label" class="text-xs text-gray-400 font-medium">총 0개</span>
-          </div>
-        </div>
-
-        <div id="word-list-container" class="space-y-2.5"></div>
-      </section>
-
-      <section id="tab-hanzi" class="hidden space-y-4 animate-fade-in">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-[#111827]">앞글자 묶기</h2>
-            <p class="text-xs text-gray-500 mt-0.5">단어의 첫 글자(앞글자) 기준으로만 가볍게 묶여요.</p>
-          </div>
-          <span id="hanzi-group-count" class="px-2.5 py-1 rounded-full bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600">0글자</span>
-        </div>
-
-        <div class="relative">
-          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"></path>
-          </svg>
-          <input type="text" id="hanzi-search-input" placeholder="찾고 싶은 앞글자 입력 (예: 爱, 感, 好)" class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm hanzi-font focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition" />
-        </div>
-
-        <div class="flex items-center justify-between text-xs text-gray-400 px-0.5">
-          <span>2개 이상 묶인 앞글자가 먼저 표시됩니다</span>
-          <button onclick="toggleHanziOnlyMulti()" id="hanzi-multi-toggle" class="text-[#2563EB] font-medium hover:underline">2개 이상만 보기</button>
-        </div>
-
-        <div id="hanzi-groups-container" class="space-y-2.5"></div>
-      </section>
-
-      <section id="tab-flashcard" class="hidden space-y-4 animate-fade-in">
-        <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="fc-scope-select" class="text-xs font-semibold text-gray-600">학습 범위</label>
-            <div class="flex items-center gap-2">
-              <button onclick="shuffleFlashcards()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-xs font-medium text-[#1F2937] hover:bg-gray-50 transition">섞기</button>
-            </div>
-          </div>
-          <select id="fc-scope-select" onchange="handleFlashcardScopeChange()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-sm font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]">
-            <option value="all">전체 단어</option>
-            <option value="review">복습 필요한 단어만</option>
-            <option value="known">외웠어요 폴더</option>
-          </select>
-        </div>
-
-        <div id="fc-progress-wrapper" class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-gray-500">
-            <span id="fc-progress-text" class="font-medium tabular-nums">1 / 5</span>
-            <span class="tabular-nums">오늘 학습한 카드 <strong id="fc-today-cards" class="text-[#111827]">0</strong>장</span>
-          </div>
-          <div class="w-full h-1.5 bg-[#F5F6F8] rounded-full overflow-hidden border border-[#E5E7EB]/60">
-            <div id="fc-progress-bar" class="h-full bg-[#2563EB] rounded-full transition-all duration-300" style="width: 20%;"></div>
-          </div>
-        </div>
-
-        <div id="fc-card-area" class="perspective-1000 h-80 w-full cursor-pointer select-none" onclick="flipCard()">
-          <div id="fc-card-inner" class="flip-card-inner">
-            <div class="flip-card-front bg-white border border-[#E5E7EB] shadow-sm flex flex-col items-center justify-center p-6 text-center">
-              <span id="fc-front-status" class="px-2.5 py-1 rounded-full text-[11px] font-medium mb-6 bg-[#F5F6F8] text-gray-500">복습 필요</span>
-              <div id="fc-front-hanzi" class="text-5xl font-bold text-[#111827] hanzi-font tracking-wider mb-4">爱情</div>
-              <p class="text-xs text-gray-400 mt-4">카드를 눌러 뜻과 연관 단어 확인</p>
-            </div>
-            <div class="flip-card-back bg-[#F5F6F8] border border-[#E5E7EB] shadow-sm flex flex-col items-center justify-between p-6 text-center overflow-y-auto">
-              <div class="w-full flex justify-between items-center text-[11px] text-gray-400">
-                <span class="hanzi-font font-medium text-gray-600" id="fc-back-hanzi-small">爱情</span>
-                <span>탭하여 앞면 보기</span>
-              </div>
-              <div class="my-auto py-2">
-                <div id="fc-back-pinyin" class="text-lg font-medium text-[#2563EB] mb-1">àiqíng</div>
-                <div id="fc-back-meaning" class="text-2xl font-bold text-[#111827]">사랑</div>
-                <p id="fc-back-note" class="hidden mt-3 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs text-gray-600 leading-relaxed"></p>
-              </div>
-              <div class="h-4"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="fc-empty-state" class="hidden h-72 bg-[#F5F6F8] rounded-3xl border border-[#E5E7EB] flex flex-col items-center justify-center p-6 text-center">
-          <p class="text-sm font-semibold text-[#111827]">학습할 카드가 없습니다</p>
-          <p class="text-xs text-gray-500 mt-1">다른 학습 범위를 선택하거나 새 단어를 추가해 보세요.</p>
-          <button onclick="setFlashcardScope('all')" class="mt-4 px-4 py-2 rounded-xl bg-[#1F2937] text-white text-xs font-medium">전체 단어 보기</button>
-        </div>
-
-        <div id="fc-controls" class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="markFlashcard('review')" class="py-3.5 rounded-2xl bg-white border border-[#E5E7EB] text-[#111827] text-sm font-semibold hover:bg-[#F5F6F8] active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>다시 볼래요
-            </button>
-            <button onclick="markFlashcard('known')" class="py-3.5 rounded-2xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition flex items-center justify-center gap-1.5">외웠어요</button>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600 hover:text-[#111827] transition">← 이전 카드</button>
-            <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs font-medium text-gray-600 hover:text-[#111827] transition">다음 카드 →</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-community" class="hidden space-y-4 animate-fade-in">
-        <div class="bg-[#F5F6F8] rounded-2xl p-4 border border-[#E5E7EB] space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-bold text-[#111827]">학습 커뮤니티</h2>
-              <p id="community-auth-hint" class="text-[11px] text-gray-500">암기 팁과 후기를 공유해 보세요.</p>
-            </div>
-            <button onclick="loadCommunityPosts()" class="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:bg-gray-50 transition">새로고침</button>
-          </div>
-          <input id="comm-title" type="text" placeholder="글 제목" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-sm" />
-          <textarea id="comm-body" rows="3" placeholder="공부 팁이나 질문을 남겨주세요." class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-sm"></textarea>
-          <button onclick="submitCommunityPost()" class="w-full py-2.5 rounded-xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black transition">글 올리기</button>
-        </div>
-        <div id="comm-list" class="space-y-2.5"></div>
-      </section>
-
-      <section id="tab-timer" class="hidden space-y-5 animate-fade-in">
-        <div class="bg-white rounded-3xl p-4 border border-[#E5E7EB] shadow-sm space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-[#111827]">나의 공부 펫</span>
-              <span id="pet-level-badge" class="px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-[11px] font-bold tabular-nums">Lv.1</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold tabular-nums">🍚 <span id="pet-coins">2</span>개</span>
-              <button onclick="openPetSettingsModal()" class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] text-[11px] font-medium text-gray-600 hover:text-[#111827] transition">펫 설정</button>
-            </div>
-          </div>
-
-          <div class="bg-[#F5F6F8] rounded-2xl p-3.5 flex items-center gap-3.5 border border-[#E5E7EB]/80">
-            <div id="pet-avatar-box" onclick="playWithPet()" class="relative w-16 h-16 shrink-0 rounded-2xl bg-[#FFFBEB] border border-amber-300 flex items-center justify-center shadow-sm cursor-pointer select-none overflow-visible">
-              <div id="pet-emoji" class="pet-idle w-12 h-12 flex items-center justify-center drop-shadow-sm"></div>
-            </div>
-            <div class="flex-1 min-w-0 space-y-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span id="pet-name-display" class="text-sm font-bold text-[#111827] truncate">애옹이</span>
-                  <span id="pet-species-label" class="text-[11px] text-gray-400">닫힌 박스 고양이</span>
-                </div>
-                <p id="pet-status-msg" class="text-xs text-gray-500 mt-0.5 truncate">10분 공부하면 밥 1개가 모여요!</p>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
-                  <span class="w-8 shrink-0">배부름</span>
-                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]"><div id="pet-hunger-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 70%;"></div></div>
-                  <span id="pet-hunger-val" class="w-7 text-right tabular-nums">70%</span>
-                </div>
-                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
-                  <span class="w-8 shrink-0">기분</span>
-                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]"><div id="pet-mood-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 80%;"></div></div>
-                  <span id="pet-mood-val" class="w-7 text-right tabular-nums">80%</span>
-                </div>
-                <div class="flex items-center gap-2 text-[10px] font-medium text-gray-500">
-                  <span class="w-8 shrink-0">경험치</span>
-                  <div class="flex-1 h-1.5 bg-white rounded-full overflow-hidden border border-[#E5E7EB]"><div id="pet-exp-bar" class="h-full bg-[#2563EB] rounded-full transition-all duration-300" style="width: 20%;"></div></div>
-                  <span id="pet-exp-val" class="w-7 text-right tabular-nums">20%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="feedPet()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black active:scale-[0.98] transition flex items-center justify-center gap-1.5">🍚 밥 주기 <span class="text-[10px] text-amber-300 font-normal">(-1개)</span></button>
-            <button onclick="playWithPet()" class="py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-[#111827] text-xs font-semibold hover:bg-gray-100 active:scale-[0.98] transition flex items-center justify-center gap-1.5">🎾 놀아주기 <span class="text-[10px] text-gray-400 font-normal">(무료)</span></button>
-          </div>
-        </div>
-
-        <div class="bg-[#F5F6F8] rounded-3xl p-5 border border-[#E5E7EB] space-y-4">
-          <div class="grid grid-cols-2 p-1 rounded-xl bg-white border border-[#E5E7EB]">
-            <button id="mode-countdown-btn" onclick="setTimerMode('countdown')" class="py-2 rounded-lg text-xs font-semibold transition bg-[#1F2937] text-white">카운트다운</button>
-            <button id="mode-stopwatch-btn" onclick="setTimerMode('stopwatch')" class="py-2 rounded-lg text-xs font-semibold transition text-gray-500 hover:text-[#111827]">스톱워치 (순공)</button>
-          </div>
-          <div class="py-4 text-center">
-            <div id="timer-display" class="text-5xl font-bold text-[#111827] tabular-nums tracking-tight">25:00</div>
-            <p id="timer-subtext" class="text-xs text-gray-500 mt-2">집중 시간을 설정하고 시작해 보세요</p>
-          </div>
-          <div id="countdown-presets" class="space-y-2.5">
-            <div class="flex items-center justify-center gap-2">
-              <button onclick="setPresetMinutes(5)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">5분</button>
-              <button onclick="setPresetMinutes(15)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">15분</button>
-              <button onclick="setPresetMinutes(25)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">25분</button>
-              <button onclick="setPresetMinutes(45)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-medium text-gray-700 hover:border-[#1F2937] transition">45분</button>
-            </div>
-            <div class="flex items-center justify-center gap-2 pt-1">
-              <input type="number" id="custom-minutes-input" min="1" max="180" placeholder="분" class="w-20 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs text-center focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]" />
-              <button onclick="applyCustomMinutes()" class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-medium text-[#111827] hover:bg-gray-100 transition">직접 설정</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 pt-2">
-            <button id="timer-toggle-btn" onclick="toggleTimer()" class="py-3 rounded-2xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black active:scale-[0.98] transition">시작</button>
-            <button onclick="resetTimer()" class="py-3 rounded-2xl bg-white border border-[#E5E7EB] text-gray-700 text-sm font-semibold hover:bg-gray-50 active:scale-[0.98] transition">초기화</button>
-          </div>
-          <button onclick="completeStudySession()" class="w-full py-2.5 rounded-xl bg-[#2563EB]/10 text-[#2563EB] text-xs font-semibold hover:bg-[#2563EB]/15 transition">세션 초기화 (시간은 자동 저장됨)</button>
-        </div>
-
-        <div class="space-y-2.5">
-          <h3 class="text-sm font-bold text-[#111827]">오늘의 학습 요약</h3>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center"><div class="text-[11px] text-gray-500 font-medium">총 공부 시간</div><div id="stat-today-time" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0분</div></div>
-            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center"><div class="text-[11px] text-gray-500 font-medium">학습한 카드</div><div id="stat-today-cards" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0장</div></div>
-            <div class="bg-[#F5F6F8] rounded-2xl p-3 border border-[#E5E7EB] text-center"><div class="text-[11px] text-gray-500 font-medium">등록 단어</div><div id="stat-total-words" class="text-base font-bold text-[#111827] mt-1 tabular-nums">0개</div></div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] space-y-3">
-          <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-[#111827]">최근 7일 공부 시간</h3><span id="weekly-total-label" class="text-xs font-medium text-[#2563EB] tabular-nums">주간 총 0분</span></div>
-          <div id="weekly-chart" class="flex items-end justify-between gap-2 h-32 pt-4 px-1"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 id="calendar-month-title" class="text-sm font-bold text-[#111827]">2026년 12월</h3>
-            <div class="flex items-center gap-1">
-              <button onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-gray-600 hover:bg-gray-200 transition text-xs">‹</button>
-              <button onclick="goToTodayCalendar()" class="px-2 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] text-[11px] font-medium text-gray-600 hover:bg-gray-200 transition">오늘</button>
-              <button onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-lg bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-gray-600 hover:bg-gray-200 transition text-xs">›</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-7 text-center text-[11px] font-medium text-gray-400"><span class="text-red-400">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-blue-400">토</span></div>
-          <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
-          <div id="calendar-selected-detail" class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between text-xs"><span class="font-semibold text-[#111827]" id="cal-detail-date">날짜를 선택하세요</span><span class="text-gray-500 tabular-nums" id="cal-detail-summary">기록 없음</span></div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-1.5 py-2 flex items-center justify-around z-30">
-      <button data-tab="words" onclick="switchTab('words')" class="nav-tab-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-[#111827] transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path></svg>
-        <span class="text-[10px] font-semibold">단어장</span>
-      </button>
-      <button data-tab="hanzi" onclick="switchTab('hanzi')" class="nav-tab-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-gray-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-        <span class="text-[10px] font-medium">앞글자별</span>
-      </button>
-      <button data-tab="flashcard" onclick="switchTab('flashcard')" class="nav-tab-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-gray-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18"></path></svg>
-        <span class="text-[10px] font-medium">플래시카드</span>
-      </button>
-      <button data-tab="community" onclick="switchTab('community')" class="nav-tab-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-gray-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v8a2 2 0 01-2 2h-5l-4 4v-4H7a2 2 0 01-2-2v-2"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 4H5a2 2 0 00-2 2v6a2 2 0 002 2h2v3l3-3h5a2 2 0 002-2V6a2 2 0 00-2-2z"></path></svg>
-        <span class="text-[10px] font-medium">커뮤니티</span>
-      </button>
-      <button data-tab="timer" onclick="switchTab('timer')" class="nav-tab-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-gray-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path></svg>
-        <span class="text-[10px] font-medium">타이머·기록</span>
-      </button>
-    </nav>
-
-    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[#111827]">로그인 / 회원가입</h3>
-          <button onclick="closeAuthModal()" class="text-gray-400 hover:text-[#111827] text-lg leading-none">&times;</button>
-        </div>
-        <div id="auth-session-box" class="hidden space-y-3">
-          <div class="p-3 rounded-2xl bg-[#F5F6F8] text-xs">
-            <div id="auth-session-nick" class="font-bold text-[#111827]">-</div>
-            <div id="auth-session-email" class="text-gray-500 mt-0.5">-</div>
-            <div id="auth-sync-status" class="text-[11px] text-[#2563EB] mt-1">클라우드 동기화 연결됨</div>
-          </div>
-          <button onclick="syncPullFromSupabase()" class="w-full py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-[#111827] text-xs font-semibold">클라우드에서 다시 불러오기</button>
-          <button onclick="signOutSupabase()" class="w-full py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold">로그아웃</button>
-        </div>
-        <div id="auth-form-box" class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-1.5 bg-[#F5F6F8] p-1 rounded-xl">
-            <button id="auth-mode-login" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm">로그인</button>
-            <button id="auth-mode-signup" onclick="setAuthMode('signup')" class="py-1.5 rounded-lg text-xs font-medium text-gray-500">회원가입</button>
-          </div>
-          <input id="auth-nick" type="text" placeholder="닉네임 (회원가입 시)" class="hidden w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
-          <input id="auth-email" type="email" placeholder="이메일" class="w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
-          <input id="auth-pw" type="password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm" />
-          <button id="auth-submit-btn" onclick="submitSupabaseAuth()" class="w-full py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">로그인</button>
-          <p id="auth-msg" class="text-xs text-red-600 min-h-[1rem]"></p>
-        </div>
-      </div>
+      <input id="sb-url" type="text" placeholder="Supabase URL" value="https://spbbntlesikiekbebcfm.supabase.co" />
+      <input id="sb-key" type="password" placeholder="Supabase anon key를 붙여 넣으세요" />
+      <div id="cfg-status" class="status"></div>
     </div>
 
-    <div id="pet-settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-4">
-        <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-[#111827]">고양이 이름 정하기</h3><button onclick="closePetSettingsModal()" class="text-gray-400 hover:text-[#111827] text-lg leading-none">&times;</button></div>
-        <div class="flex justify-center"><div class="p-3 rounded-2xl border border-[#E5E7EB] bg-[#FAF8F5] flex flex-col items-center gap-1.5"><div id="pet-choice-cat" class="w-16 h-16"></div><span class="text-xs font-semibold text-[#111827]">노란 고양이 (애옹이)</span></div></div>
-        <div class="space-y-1.5"><label for="pet-name-input" class="text-xs font-medium text-gray-600">펫 이름</label><input type="text" id="pet-name-input" maxlength="12" placeholder="이름을 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]" /></div>
-        <div class="grid grid-cols-2 gap-2 pt-1"><button onclick="closePetSettingsModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">취소</button><button onclick="savePetSettings()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">저장하기</button></div>
+    <!-- 로그인 영역 -->
+    <div class="card" id="auth-card">
+      <strong>로그인 / 회원가입</strong>
+      <div id="logged-out-ui" style="margin-top:8px;">
+        <input id="auth-email" type="email" placeholder="이메일" />
+        <input id="auth-password" type="password" placeholder="비밀번호 (6자 이상)" />
+        <div class="row">
+          <button type="button" onclick="signIn()">로그인</button>
+          <button class="secondary" type="button" onclick="signUp()">회원가입</button>
+        </div>
       </div>
+      <div id="logged-in-ui" class="hidden" style="margin-top:8px;">
+        <div class="row" style="justify-content:space-between;">
+          <span id="user-label"></span>
+          <button class="secondary" type="button" onclick="signOut()">로그아웃</button>
+        </div>
+      </div>
+      <div id="auth-status" class="status"></div>
     </div>
 
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-3 text-center">
-        <h3 id="modal-title" class="text-sm font-bold text-[#111827]">확인</h3>
-        <p id="modal-message" class="text-xs text-gray-500 leading-relaxed"></p>
-        <div class="grid grid-cols-2 gap-2 pt-2"><button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">취소</button><button id="modal-confirm-btn" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">확인</button></div>
+    <!-- 글 작성 -->
+    <div class="card">
+      <strong>새 글 등록 (비밀번호 포함)</strong>
+      <div style="margin-top:8px;">
+        <select id="post-lang">
+          <option value="zh">중국어 (zh)</option>
+          <option value="en">영어 (en)</option>
+          <option value="ko">한국어 (ko)</option>
+        </select>
+        <input id="post-title" type="text" placeholder="제목" />
+        <textarea id="post-body" placeholder="내용을 입력하세요"></textarea>
+        <input id="post-pw" type="password" placeholder="글 수정/삭제용 비밀번호 (4자 이상)" />
+        <button type="button" onclick="createPost()">글 등록</button>
       </div>
+      <div id="write-status" class="status"></div>
     </div>
 
-    <div id="pet-quiz-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-5 border border-[#E5E7EB] shadow-xl space-y-4">
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">놀이 퀴즈</span><h3 class="text-sm font-bold text-[#111827]">애옹이와 단어 맞히기</h3></div><button onclick="closePetQuizModal()" class="text-gray-400 hover:text-[#111827] text-lg leading-none">&times;</button></div>
-        <div class="bg-[#F5F6F8] rounded-2xl p-4 border border-[#E5E7EB] text-center space-y-1.5"><p id="pet-quiz-lang-hint" class="text-[11px] text-gray-500">이중에 맞는 중국어는 뭘까?</p><div id="pet-quiz-question" class="text-2xl font-bold text-[#111827]">사랑</div></div>
-        <div id="pet-quiz-options" class="grid grid-cols-2 gap-2.5"></div>
-        <div id="pet-quiz-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-semibold text-center"></div>
-        <div class="grid grid-cols-2 gap-2 pt-1"><button onclick="closePetQuizModal()" class="py-2.5 rounded-xl bg-[#F5F6F8] text-gray-600 text-xs font-semibold hover:bg-gray-200 transition">그만 놀기</button><button id="pet-quiz-next-btn" onclick="openPetQuiz()" class="py-2.5 rounded-xl bg-[#1F2937] text-white text-xs font-semibold hover:bg-black transition">다음 문제</button></div>
+    <!-- 목록 -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <strong>커뮤니티 글 목록</strong>
+        <button class="secondary" type="button" onclick="loadPosts()">새로고침</button>
       </div>
+      <div id="post-list">연결 후 목록을 불러옵니다.</div>
+      <div id="list-status" class="status"></div>
     </div>
-
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1F2937]/95 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
   </div>
 
   <script>
-    const SUPABASE_CONFIG = {
-      url: 'https://spbbntlesikiekbebcfm.supabase.co',
-      anonKey: 'sb_publishable_BRF-ux4ze03FeN-8mOSXRA_tEVxz7pV',
-      adminEmails: [],
-    };
-    let supabaseClient = null;
-    let supabaseUser = null;
-    let authMode = 'login';
-    let communityPosts = [];
-    let syncTimers = { words: null, logs: null, pet: null };
+    const LS_URL = "word_genius_sb_url";
+    const LS_KEY = "word_genius_sb_anon_key";
+    let sb = null;
+    let currentUser = null;
 
-    function getSupabaseClient() {
-      if (supabaseClient) return supabaseClient;
-      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey || !window.supabase) return null;
-      supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
-      return supabaseClient;
+    function showStatus(id, msg, isError = false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = isError ? "status error" : "status";
+      el.style.display = "block";
     }
 
-    function scheduleSync(kind) {
-      if (!supabaseUser) return;
-      clearTimeout(syncTimers[kind]);
-      syncTimers[kind] = setTimeout(() => {
-        if (kind === 'words') syncPushWords();
-        else if (kind === 'logs') syncPushLogs();
-        else if (kind === 'pet') syncPushPet();
-      }, 600);
-    }
-
-    async function syncPushWords() {
-      const sb = getSupabaseClient();
-      if (!sb || !supabaseUser) return;
-      const payload = { zh: wordsZh, en: wordsEn, ko: wordsKo };
-      await sb.from('user_words').upsert({ user_id: supabaseUser.id, payload, updated_at: new Date().toISOString() });
-    }
-
-    async function syncPushLogs() {
-      const sb = getSupabaseClient();
-      if (!sb || !supabaseUser) return;
-      await sb.from('user_study_logs').upsert({ user_id: supabaseUser.id, payload: logs, updated_at: new Date().toISOString() });
-    }
-
-    async function syncPushPet() {
-      const sb = getSupabaseClient();
-      if (!sb || !supabaseUser) return;
-      await sb.from('user_pet_state').upsert({ user_id: supabaseUser.id, payload: petState, updated_at: new Date().toISOString() });
-    }
-
-    async function syncPullFromSupabase() {
-      const sb = getSupabaseClient();
-      if (!sb || !supabaseUser) return;
-      try {
-        const [wRes, lRes, pRes] = await Promise.all([
-          sb.from('user_words').select('payload').eq('user_id', supabaseUser.id).maybeSingle(),
-          sb.from('user_study_logs').select('payload').eq('user_id', supabaseUser.id).maybeSingle(),
-          sb.from('user_pet_state').select('payload').eq('user_id', supabaseUser.id).maybeSingle(),
-        ]);
-
-        if (wRes.data?.payload && typeof wRes.data.payload === 'object') {
-          const wp = wRes.data.payload;
-          if (Array.isArray(wp.zh)) wordsZh = wp.zh;
-          if (Array.isArray(wp.en)) wordsEn = wp.en;
-          if (Array.isArray(wp.ko)) wordsKo = wp.ko;
-          words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh;
-          localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(wordsZh));
-          localStorage.setItem(STORAGE_KEYS.EN_WORDS, JSON.stringify(wordsEn));
-          localStorage.setItem(STORAGE_KEYS.KO_WORDS, JSON.stringify(wordsKo));
-        } else {
-          await syncPushWords();
-        }
-
-        if (lRes.data?.payload && typeof lRes.data.payload === 'object') {
-          logs = lRes.data.payload;
-          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
-        } else {
-          await syncPushLogs();
-        }
-
-        if (pRes.data?.payload && typeof pRes.data.payload === 'object') {
-          petState = { ...petState, ...pRes.data.payload };
-          localStorage.setItem(STORAGE_KEYS.PET, JSON.stringify(petState));
-        } else {
-          await syncPushPet();
-        }
-
-        renderWords(); renderHanziGroups(); updateFlashcardScopeDropdown(); buildFlashcardDeck(); renderFlashcard(); updateHeaderSummary(); renderPetUI(); renderStats();
-        showToast('클라우드 데이터 동기화 완료!');
-      } catch (e) {
-        console.error('Sync pull error:', e);
+    function initSupabase() {
+      const url = document.getElementById("sb-url").value.trim();
+      const key = document.getElementById("sb-key").value.trim();
+      if (!url || !key) {
+        showStatus("cfg-status", "Supabase URL과 anon key를 모두 입력해 주세요.", true);
+        return false;
       }
+      sb = window.supabase.createClient(url, key);
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        renderAuth();
+      });
+      sb.auth.getSession().then(({ data }) => {
+        currentUser = data?.session?.user || null;
+        renderAuth();
+        loadPosts();
+      });
+      showStatus("cfg-status", "Supabase 연결 완료");
+      return true;
     }
 
-    function openAuthModal() {
-      renderAuthUI();
-      document.getElementById('auth-modal').classList.remove('hidden');
+    function saveConfig() {
+      const url = document.getElementById("sb-url").value.trim();
+      const key = document.getElementById("sb-key").value.trim();
+      localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_KEY, key);
+      initSupabase();
     }
-    function closeAuthModal() {
-      document.getElementById('auth-modal').classList.add('hidden');
-      document.getElementById('auth-msg').textContent = '';
-    }
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isSignup = mode === 'signup';
-      document.getElementById('auth-nick').classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-submit-btn').textContent = isSignup ? '회원가입' : '로그인';
-      document.getElementById('auth-mode-login').className = isSignup ? 'py-1.5 rounded-lg text-xs font-medium text-gray-500' : 'py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm';
-      document.getElementById('auth-mode-signup').className = isSignup ? 'py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm' : 'py-1.5 rounded-lg text-xs font-medium text-gray-500';
-    }
-    function renderAuthUI() {
-      const btn = document.getElementById('header-auth-btn');
-      const hint = document.getElementById('community-auth-hint');
-      const sessionBox = document.getElementById('auth-session-box');
-      const formBox = document.getElementById('auth-form-box');
-      if (supabaseUser) {
-        if (btn) btn.textContent = supabaseUser.nickname || '내 계정';
-        if (hint) hint.textContent = `${supabaseUser.nickname || supabaseUser.email}님으로 로그인됨 (자동 동기화 중)`;
-        sessionBox.classList.remove('hidden');
-        formBox.classList.add('hidden');
-        document.getElementById('auth-session-nick').textContent = supabaseUser.nickname || '단어러버';
-        document.getElementById('auth-session-email').textContent = supabaseUser.email || '';
+
+    function renderAuth() {
+      const outEl = document.getElementById("logged-out-ui");
+      const inEl = document.getElementById("logged-in-ui");
+      if (currentUser) {
+        outEl.classList.add("hidden");
+        inEl.classList.remove("hidden");
+        document.getElementById("user-label").textContent = `로그인됨: ${currentUser.email}`;
       } else {
-        if (btn) btn.textContent = '로그인';
-        if (hint) hint.textContent = '글을 쓰려면 로그인해 주세요.';
-        sessionBox.classList.add('hidden');
-        formBox.classList.remove('hidden');
+        outEl.classList.remove("hidden");
+        inEl.classList.add("hidden");
       }
-    }
-    async function submitSupabaseAuth() {
-      const sb = getSupabaseClient();
-      const msgEl = document.getElementById('auth-msg');
-      msgEl.textContent = '';
-      if (!sb) { msgEl.textContent = 'Supabase 클라이언트를 초기화할 수 없습니다.'; return; }
-      const email = document.getElementById('auth-email').value.trim().toLowerCase();
-      const password = document.getElementById('auth-pw').value;
-      const nickname = document.getElementById('auth-nick').value.trim() || email.split('@')[0] || '단어러버';
-      if (!email || !password) { msgEl.textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
-      try {
-        if (authMode === 'signup') {
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nickname } } });
-          if (error) throw error;
-          if (data.user) await sb.from('profiles').upsert({ id: data.user.id, nickname });
-          showToast('회원가입 완료! 이메일 인증 설정 시 메일을 확인해 주세요.');
-          closeAuthModal();
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          supabaseUser = { id: data.user.id, email: data.user.email, nickname: data.user.user_metadata?.nickname || data.user.email.split('@')[0] };
-          renderAuthUI();
-          closeAuthModal();
-          await syncPullFromSupabase();
-          loadCommunityPosts();
-        }
-      } catch (e) {
-        msgEl.textContent = e.message || '인증 중 오류가 발생했습니다.';
-      }
-    }
-    async function signOutSupabase() {
-      const sb = getSupabaseClient();
-      if (sb) await sb.auth.signOut();
-      supabaseUser = null;
-      renderAuthUI();
-      closeAuthModal();
-      showToast('로그아웃되었습니다.');
     }
 
-    async function loadCommunityPosts() {
-      const sb = getSupabaseClient();
-      const list = document.getElementById('comm-list');
-      if (!list) return;
-      if (!sb) { list.innerHTML = '<div class="p-4 text-xs text-gray-500">Supabase 연결이 필요합니다.</div>'; return; }
+    async function signIn() {
+      if (!sb) return showStatus("auth-status", "먼저 Supabase 설정을 저장하세요.", true);
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showStatus("auth-status", error.message, true);
+      showStatus("auth-status", "로그인 성공");
+      loadPosts();
+    }
+
+    async function signUp() {
+      if (!sb) return showStatus("auth-status", "먼저 Supabase 설정을 저장하세요.", true);
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return showStatus("auth-status", error.message, true);
+      showStatus("auth-status", "회원가입 요청 완료 (이메일 인증이 켜져 있으면 메일을 확인하세요.)");
+    }
+
+    async function signOut() {
+      if (!sb) return;
+      await sb.auth.signOut();
+      showStatus("auth-status", "로그아웃 완료");
+      loadPosts();
+    }
+
+    async function createPost() {
+      if (!sb) return showStatus("write-status", "먼저 Supabase 설정을 저장하세요.", true);
+      if (!currentUser) return showStatus("write-status", "로그인 후 글을 등록할 수 있습니다.", true);
+      const lang = document.getElementById("post-lang").value;
+      const title = document.getElementById("post-title").value.trim();
+      const body = document.getElementById("post-body").value.trim();
+      const password = document.getElementById("post-pw").value;
+      if (!title || !body) return showStatus("write-status", "제목과 내용을 입력해 주세요.", true);
+      if (!password || password.trim().length < 4) return showStatus("write-status", "비밀번호는 4자 이상 입력해 주세요.", true);
+
+      const { error } = await sb.rpc("create_post_with_password", {
+        p_title: title,
+        p_body: body,
+        p_lang: lang,
+        p_shared_words: [],
+        p_password: password
+      });
+      if (error) return showStatus("write-status", error.message, true);
+
+      document.getElementById("post-title").value = "";
+      document.getElementById("post-body").value = "";
+      document.getElementById("post-pw").value = "";
+      showStatus("write-status", "글이 등록되었습니다.");
+      loadPosts();
+    }
+
+    async function loadPosts() {
+      if (!sb) return;
       const { data, error } = await sb
-        .from('posts')
-        .select('id, lang, title, body, created_at, profiles(nickname)')
-        .eq('is_hidden', false)
-        .order('created_at', { ascending: false })
-        .limit(30);
+        .from("posts")
+        .select("id, author_id, lang, title, body, created_at")
+        .order("created_at", { ascending: false });
+
       if (error) {
-        list.innerHTML = `<div class="p-4 text-xs text-red-500">불러오기 실패: ${escapeHtml(error.message)}</div>`;
+        return showStatus("list-status", "불러오기 실패: " + error.message, true);
+      }
+
+      const listEl = document.getElementById("post-list");
+      if (!data || data.length === 0) {
+        listEl.innerHTML = "<p style='color:#667085;margin:0;'>아직 등록된 글이 없습니다.</p>";
         return;
       }
-      communityPosts = data || [];
-      list.innerHTML = communityPosts.length
-        ? communityPosts.map((p) => `
-            <article class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] shadow-sm space-y-1">
-              <div class="flex items-center justify-between text-[11px] text-gray-400">
-                <span class="font-semibold text-[#111827]">${escapeHtml(p.profiles?.nickname || '회원')}</span>
-                <span>${escapeHtml((p.created_at || '').slice(0, 10))}</span>
-              </div>
-              <h3 class="text-sm font-bold text-[#111827]">${escapeHtml(p.title)}</h3>
-              <p class="text-xs text-gray-600 whitespace-pre-line">${escapeHtml(p.body)}</p>
-            </article>
-          `).join('')
-        : '<div class="py-10 text-center bg-[#F5F6F8] rounded-2xl border border-[#E5E7EB] text-xs text-gray-500">아직 올라온 글이 없습니다.</div>';
+
+      listEl.innerHTML = data.map((p) => {
+        const isMine = currentUser && currentUser.id === p.author_id;
+        const safeTitle = escapeHtml(p.title);
+        const safeBody = escapeHtml(p.body);
+        const dateStr = new Date(p.created_at).toLocaleString("ko-KR");
+        return `
+          <div class="post" id="post-${p.id}">
+            <div class="post-title">[${escapeHtml(p.lang)}] ${safeTitle}</div>
+            <div class="post-meta">${dateStr}${isMine ? " · 내가 쓴 글" : ""}</div>
+            <div class="post-body">${safeBody}</div>
+            <div class="row">
+              <button class="secondary" type="button" onclick="editPost('${p.id}', ${isMine ? 'true' : 'false'})">수정</button>
+              <button class="danger" type="button" onclick="deletePost('${p.id}', ${isMine ? 'true' : 'false'})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("list-status").style.display = "none";
     }
-    async function submitCommunityPost() {
-      if (!supabaseUser) { openAuthModal(); return; }
-      const sb = getSupabaseClient();
-      const title = document.getElementById('comm-title').value.trim();
-      const body = document.getElementById('comm-body').value.trim();
-      if (!title || !body) { showToast('제목과 내용을 입력해 주세요.'); return; }
-      const { error } = await sb.from('posts').insert({
-        author_id: supabaseUser.id,
-        lang: activeLang,
-        title,
-        body,
-        shared_words: [],
+
+    async function editPost(postId, isMine) {
+      if (!sb) return;
+      const newTitle = prompt("새 제목을 입력하세요:");
+      if (newTitle === null || !newTitle.trim()) return;
+      const newBody = prompt("새 내용을 입력하세요:");
+      if (newBody === null || !newBody.trim()) return;
+      const pw = isMine
+        ? (prompt("비밀번호 (작성자 본인은 비워 두고 확인 가능):") || null)
+        : prompt("글 등록 시 설정한 비밀번호를 입력하세요:");
+      if (!isMine && !pw) return;
+
+      const { error } = await sb.rpc("update_post_with_password", {
+        p_post_id: postId,
+        p_title: newTitle.trim(),
+        p_body: newBody.trim(),
+        p_password: pw
       });
-      if (error) { showToast(`등록 실패: ${error.message}`); return; }
-      document.getElementById('comm-title').value = '';
-      document.getElementById('comm-body').value = '';
-      showToast('글이 등록되었습니다!');
-      loadCommunityPosts();
+      if (error) return showStatus("list-status", "수정 실패: " + error.message, true);
+      showStatus("list-status", "수정되었습니다.");
+      loadPosts();
     }
 
-    const STORAGE_KEYS = {
-      LANG: 'hanzilink_active_lang',
-      WORDS: 'hanzilink_words_zh',
-      EN_WORDS: 'hanzilink_words_en',
-      KO_WORDS: 'hanzilink_words_ko',
-      LOGS: 'hanzilink_study_logs',
-      PET: 'hanzilink_pet_state',
-    };
+    async function deletePost(postId, isMine) {
+      if (!sb) return;
+      if (!confirm("정말 삭제할까요?")) return;
+      const pw = isMine
+        ? (prompt("비밀번호 (작성자 본인은 비워 두고 확인 가능):") || null)
+        : prompt("글 등록 시 설정한 비밀번호를 입력하세요:");
+      if (!isMine && !pw) return;
 
-    const LANG_CONFIG = {
-      zh: { icon: '汉', title: '단어천재!', subtitle: '중국어 단어 & 공부 타이머', hanziPlaceholder: '한자 (예: 爱情)', pinyinPlaceholder: '병음 (선택, 예: àiqíng)', meaningPlaceholder: '한국어 뜻 (예: 사랑)', searchPlaceholder: '한자, 병음, 뜻으로 검색...', groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: 爱, 感, 好)', groupTitle: '앞글자 묶기', groupDesc: '단어의 첫 글자(앞글자) 기준으로만 가볍게 묶여요.' },
-      en: { icon: 'En', title: '단어천재!', subtitle: '영어 단어 & 공부 타이머', hanziPlaceholder: '영어 단어 (예: apple)', pinyinPlaceholder: '발음기호 (선택, 예: [ˈæpl])', meaningPlaceholder: '한국어 뜻 (예: 사과)', searchPlaceholder: '영어 단어, 뜻으로 검색...', groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: A, B)', groupTitle: '알파벳 앞글자 묶기', groupDesc: '단어의 첫 알파벳 기준으로 가볍게 묶여요.' },
-      ko: { icon: '한', title: '단어천재!', subtitle: '한국어 단어 & 공부 타이머', hanziPlaceholder: '단어 (예: 사랑)', pinyinPlaceholder: '설명/예문 (선택)', meaningPlaceholder: '뜻 (예: 아끼고 위하는 마음)', searchPlaceholder: '단어, 뜻으로 검색...', groupSearchPlaceholder: '찾고 싶은 앞글자 입력 (예: 사, 행)', groupTitle: '앞글자 묶기', groupDesc: '단어의 첫 글자 기준으로 가볍게 묶여요.' },
-    };
-
-    let petState = { species: 'cat', name: '애옹이', level: 1, exp: 20, hunger: 70, mood: 80, coins: 2, totalStudySecondsTracked: 0 };
-
-    function getPetStageLabel(level = 1) {
-      if (level < 15) return '닫힌 박스';
-      if (level < 20) return '빼꼼 박스';
-      if (level < 25) return '박스 속 아기';
-      if (level < 35) return '기저귀 아기';
-      if (level < 45) return '유치원생';
-      if (level < 55) return '교복';
-      if (level < 75) return '박사';
-      if (level < 99) return '정장';
-      if (level < 120) return '새끼 호랑이';
-      return '박사 호랑이';
-    }
-
-    function getPetSvg(species = 'cat', level = 1) {
-      const outline = '#5C4033';
-      if (level < 15) return `<svg viewBox="0 0 128 128" class="w-full h-full"><ellipse cx="64" cy="112" rx="40" ry="6.5" fill="#E6DDD2"/><rect x="26" y="50" width="76" height="58" rx="6" fill="#DEB887" stroke="${outline}" stroke-width="3"/><path d="M26 50 L40 34 L88 34 L102 50 Z" fill="#F0D2A8" stroke="${outline}" stroke-width="3"/><rect x="54" y="50" width="20" height="19" rx="2" fill="#FDE68A" stroke="${outline}" stroke-width="2.2"/></svg>`;
-      if (level < 120) return `<svg viewBox="0 0 128 128" class="w-full h-full"><ellipse cx="64" cy="114" rx="29" ry="6" fill="#E6DDD2"/><path d="M40 72 L88 72 L92 108 L36 108 Z" fill="#FFD966" stroke="${outline}" stroke-width="3"/><ellipse cx="64" cy="52" rx="35" ry="29" fill="#FFD966" stroke="${outline}" stroke-width="3"/><circle cx="50" cy="50" r="5" fill="#3D2B1F"/><circle cx="78" cy="50" r="5" fill="#3D2B1F"/><path d="M58 61 Q64 67 70 61" fill="none" stroke="${outline}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-      return `<svg viewBox="0 0 128 128" class="w-full h-full"><ellipse cx="64" cy="115" rx="31" ry="6.5" fill="#E6DDD2"/><path d="M38 72 L90 72 L94 109 L34 109 Z" fill="#1E293B" stroke="${outline}" stroke-width="3"/><ellipse cx="64" cy="51" rx="35" ry="29" fill="#FB923C" stroke="${outline}" stroke-width="3"/><polygon points="64,6 96,17 64,28 32,17" fill="#1E293B" stroke="${outline}" stroke-width="2.6"/><circle cx="50" cy="50" r="5" fill="#3D2B1F"/><circle cx="78" cy="50" r="5" fill="#3D2B1F"/></svg>`;
-    }
-
-    function getTodayKey(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    const SRS_INTERVALS = [1, 3, 7, 14, 30];
-    function getWordDueStatus(w) {
-      if (!w || w.status !== 'known') return { isDue: false, label: '' };
-      const stage = w.srsStage || 0;
-      if (stage >= SRS_INTERVALS.length) return { isDue: false, label: '마스터' };
-      if (!w.nextReviewDate) return { isDue: false, label: '외움' };
-      const today = getTodayKey(0);
-      const stageDay = SRS_INTERVALS[stage] || 1;
-      if (w.nextReviewDate <= today) return { isDue: true, label: `오늘 복습 (${stageDay}일차)` };
-      return { isDue: false, label: `${w.nextReviewDate} 복습 (${stageDay}일차)` };
-    }
-    function applySrsKnown(word) {
-      const prevStage = word.srsStage || 0;
-      const isDueNow = !word.nextReviewDate || word.nextReviewDate <= getTodayKey(0);
-      if (word.status === 'known' && isDueNow && prevStage < SRS_INTERVALS.length) {
-        const nextStage = prevStage + 1;
-        word.srsStage = nextStage;
-        if (nextStage >= SRS_INTERVALS.length) { word.nextReviewDate = null; return '30일 5단계 마스터 달성!'; }
-        const days = SRS_INTERVALS[nextStage];
-        word.nextReviewDate = getTodayKey(days);
-        return `복습 완료! 다음은 ${days}일 뒤 다시 복습해요.`;
-      }
-      word.srsStage = 0;
-      word.nextReviewDate = getTodayKey(SRS_INTERVALS[0]);
-      return '망각곡선 5단계 시작! 내일(1일차) 다시 복습해요.';
-    }
-    function resetSrs(word) { word.status = 'review'; word.srsStage = 0; word.nextReviewDate = null; }
-
-    let activeLang = 'zh';
-    function getFirstChar(wordText) {
-      const cleaned = (wordText || '').trim();
-      if (!cleaned) return '';
-      const ch = Array.from(cleaned)[0];
-      return activeLang === 'en' ? ch.toUpperCase() : ch;
-    }
-
-    let wordsZh = [], wordsEn = [], wordsKo = [], words = [], logs = {};
-    let currentTab = 'words', currentWordFilter = 'all';
-    let expandedHanzi = new Set(['爱', '好']), showOnlyMultiHanzi = false;
-    let fcScope = 'all', fcAllDeck = [], fcDeck = [], fcBatchSize = 10, fcBatchStart = 0, fcIndex = 0, fcIsFlipped = false;
-    let timerMode = 'countdown', countdownPresetSeconds = 1500, timerRemainingSeconds = 1500, stopwatchElapsedSeconds = 0, sessionAccumulatedSeconds = 0, timerInterval = null, isTimerRunning = false;
-    let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), calSelectedDateKey = getTodayKey(0);
-    let confirmModalAction = null, currentPetQuizAnswer = null, petQuizAnswered = false;
-
-    const DEFAULT_WORDS = [
-      { id: 'w_zh_1', hanzi: '爱情', pinyin: 'àiqíng', meaning: '사랑', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 5000 },
-      { id: 'w_zh_2', hanzi: '爱好', pinyin: 'àihào', meaning: '취미', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
-      { id: 'w_zh_3', hanzi: '感情', pinyin: 'gǎnqíng', meaning: '감정', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
-      { id: 'w_zh_4', hanzi: '好吃', pinyin: 'hǎochī', meaning: '맛있다', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
-      { id: 'w_zh_5', hanzi: '好久', pinyin: 'hǎojiǔ', meaning: '오래간만', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
-    ];
-    const DEFAULT_EN_WORDS = [
-      { id: 'w_en_1', hanzi: 'apple', pinyin: '[ˈæpl]', meaning: '사과', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
-      { id: 'w_en_2', hanzi: 'agree', pinyin: '[əˈɡriː]', meaning: '동의하다', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
-      { id: 'w_en_3', hanzi: 'balance', pinyin: '[ˈbæləns]', meaning: '균형', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
-      { id: 'w_en_4', hanzi: 'brave', pinyin: '[breɪv]', meaning: '용감한', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
-    ];
-    const DEFAULT_KO_WORDS = [
-      { id: 'w_ko_1', hanzi: '사랑', pinyin: '아끼고 위하는 마음', meaning: '사랑', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 4000 },
-      { id: 'w_ko_2', hanzi: '행복', pinyin: '만족하고 기쁜 상태', meaning: '행복', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 3000 },
-      { id: 'w_ko_3', hanzi: '사과', pinyin: '잘못을 인정하고 빎', meaning: '사과', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 2000 },
-      { id: 'w_ko_4', hanzi: '행동', pinyin: '몸을 움직여 일을 함', meaning: '행동', status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() - 1000 },
-    ];
-
-    function createDefaultLogs() { return { [getTodayKey(0)]: { seconds: 0, cards: 0 } }; }
-
-    function loadData() {
-      try {
-        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
-        activeLang = ['zh', 'en', 'ko'].includes(savedLang) ? savedLang : 'zh';
-        wordsZh = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORDS) || 'null') || [...DEFAULT_WORDS];
-        wordsEn = JSON.parse(localStorage.getItem(STORAGE_KEYS.EN_WORDS) || 'null') || [...DEFAULT_EN_WORDS];
-        wordsKo = JSON.parse(localStorage.getItem(STORAGE_KEYS.KO_WORDS) || 'null') || [...DEFAULT_KO_WORDS];
-        words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh;
-        const savedPet = localStorage.getItem(STORAGE_KEYS.PET);
-        if (savedPet) petState = { ...petState, ...JSON.parse(savedPet) };
-      } catch (e) { console.error(e); }
-    }
-
-    function saveWords() {
-      if (activeLang === 'en') { wordsEn = words; localStorage.setItem(STORAGE_KEYS.EN_WORDS, JSON.stringify(wordsEn)); }
-      else if (activeLang === 'ko') { wordsKo = words; localStorage.setItem(STORAGE_KEYS.KO_WORDS, JSON.stringify(wordsKo)); }
-      else { wordsZh = words; localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(wordsZh)); }
-      scheduleSync('words');
-    }
-    function saveLogs() {
-      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
-      scheduleSync('logs');
-    }
-    function savePetState() {
-      localStorage.setItem(STORAGE_KEYS.PET, JSON.stringify(petState));
-      scheduleSync('pet');
+      const { error } = await sb.rpc("delete_post_with_password", {
+        p_post_id: postId,
+        p_password: pw
+      });
+      if (error) return showStatus("list-status", "삭제 실패: " + error.message, true);
+      showStatus("list-status", "삭제되었습니다.");
+      loadPosts();
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    let toastTimeout = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('opacity-0', 'pointer-events-none');
-      toast.classList.add('opacity-100');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none'); toast.classList.remove('opacity-100'); }, 2200);
-    }
-
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      confirmModalAction = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-    }
-    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); confirmModalAction = null; }
-    document.getElementById('modal-confirm-btn').addEventListener('click', () => { if (typeof confirmModalAction === 'function') confirmModalAction(); closeConfirmModal(); });
-
-    function switchTab(tabName) {
-      currentTab = tabName;
-      ['words', 'hanzi', 'flashcard', 'community', 'timer'].forEach((t) => {
-        const el = document.getElementById(`tab-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tabName);
-      });
-      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-[#111827]', isActive);
-        btn.classList.toggle('text-gray-400', !isActive);
-      });
-      if (tabName === 'hanzi') renderHanziGroups();
-      if (tabName === 'flashcard') { updateFlashcardScopeDropdown(); renderFlashcard(); }
-      if (tabName === 'community') loadCommunityPosts();
-      if (tabName === 'timer') renderStats();
-      updateMiniTimerBar();
-    }
-
-    function applyLanguageUI() {
-      const cfg = LANG_CONFIG[activeLang];
-      document.getElementById('header-lang-icon').textContent = cfg.icon;
-      document.getElementById('header-app-subtitle').textContent = cfg.subtitle;
-      document.getElementById('input-hanzi').placeholder = cfg.hanziPlaceholder;
-      document.getElementById('input-pinyin').placeholder = cfg.pinyinPlaceholder;
-      document.getElementById('input-meaning').placeholder = cfg.meaningPlaceholder;
-      document.getElementById('word-search-input').placeholder = cfg.searchPlaceholder;
-      document.getElementById('hanzi-search-input').placeholder = cfg.groupSearchPlaceholder;
-      ['zh', 'en', 'ko'].forEach((l) => {
-        const b = document.getElementById(`lang-btn-${l}`);
-        b.className = l === activeLang
-          ? 'py-1.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 bg-white text-[#111827] shadow-sm'
-          : 'py-1.5 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1 text-gray-500 hover:text-[#111827]';
-      });
-    }
-
-    function switchLanguage(lang) {
-      if (lang === activeLang) return;
-      saveWords();
-      activeLang = lang;
-      localStorage.setItem(STORAGE_KEYS.LANG, activeLang);
-      words = activeLang === 'en' ? wordsEn : activeLang === 'ko' ? wordsKo : wordsZh;
-      fcScope = 'all';
-      applyLanguageUI(); renderWords(); renderHanziGroups(); updateFlashcardScopeDropdown(); buildFlashcardDeck(); renderFlashcard(); renderStats();
-    }
-
-    document.getElementById('input-hanzi').addEventListener('input', (e) => {
-      if (activeLang !== 'zh' || !window.pinyinPro) return;
-      const v = e.target.value.trim();
-      document.getElementById('input-pinyin').value = v ? window.pinyinPro.pinyin(v, { toneType: 'symbol', type: 'string' }) : '';
-    });
-
-    document.getElementById('add-word-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const hanzi = document.getElementById('input-hanzi').value.trim();
-      const pinyin = document.getElementById('input-pinyin').value.trim();
-      const meaning = document.getElementById('input-meaning').value.trim();
-      const note = document.getElementById('input-note').value.trim();
-      if (!hanzi || !meaning) return;
-      words.unshift({ id: 'w_' + Date.now(), hanzi, pinyin, meaning, note, status: 'review', srsStage: 0, nextReviewDate: null, createdAt: Date.now() });
-      saveWords(); e.target.reset(); renderWords(); renderStats(); updateFlashcardScopeDropdown(); showToast(`'${hanzi}' 저장 완료!`);
-    });
-
-    document.getElementById('word-search-input').addEventListener('input', renderWords);
-    function setWordFilter(filter) {
-      currentWordFilter = filter;
-      document.querySelectorAll('#word-filter-buttons .filter-chip').forEach((btn) => {
-        btn.className = btn.dataset.filter === filter ? 'filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#1F2937] text-white' : 'filter-chip px-3 py-1.5 rounded-full text-xs font-medium transition bg-[#F5F6F8] text-gray-600 border border-[#E5E7EB]';
-      });
-      renderWords();
-    }
-    function toggleWordStatus(id) {
-      const target = words.find((w) => w.id === id);
-      if (!target) return;
-      if (target.status === 'known') { resetSrs(target); showToast('복습 필요로 변경했습니다.'); }
-      else { target.status = 'known'; showToast(applySrsKnown(target)); }
-      saveWords(); renderWords(); updateFlashcardScopeDropdown();
-    }
-    function deleteWord(id) {
-      const target = words.find((w) => w.id === id);
-      if (!target) return;
-      openConfirmModal('단어 삭제', `'${target.hanzi}' 단어를 삭제할까요?`, () => {
-        words = words.filter((w) => w.id !== id); saveWords(); renderWords(); renderHanziGroups(); updateFlashcardScopeDropdown(); buildFlashcardDeck(); renderStats();
-      });
-    }
-    function renderWords() {
-      const q = document.getElementById('word-search-input').value.trim().toLowerCase();
-      const filtered = words.filter((w) => {
-        if (currentWordFilter === 'due' && !getWordDueStatus(w).isDue) return false;
-        if (currentWordFilter === 'review' && w.status !== 'review') return false;
-        if (currentWordFilter === 'known' && w.status !== 'known') return false;
-        if (!q) return true;
-        return w.hanzi.toLowerCase().includes(q) || (w.pinyin || '').toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || (w.note || '').toLowerCase().includes(q);
-      });
-      document.getElementById('word-count-label').textContent = `총 ${filtered.length}개`;
-      const container = document.getElementById('word-list-container');
-      if (!filtered.length) { container.innerHTML = '<div class="py-12 text-center bg-[#F5F6F8] rounded-2xl border border-[#E5E7EB] text-sm text-gray-500">표시할 단어가 없습니다.</div>'; return; }
-      container.innerHTML = filtered.map((w) => {
-        const isKnown = w.status === 'known';
-        const dueInfo = getWordDueStatus(w);
-        const badge = !isKnown ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px]">복습 필요</span>' : dueInfo.isDue ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 text-[11px]">${escapeHtml(dueInfo.label)}</span>` : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px]">외움</span>';
-        return `<div class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] shadow-sm flex items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-lg font-bold text-[#111827] ${activeLang === 'zh' ? 'hanzi-font' : ''}">${escapeHtml(w.hanzi)}</span>${w.pinyin ? `<span class="text-xs text-[#2563EB]">${escapeHtml(w.pinyin)}</span>` : ''}${badge}</div><p class="text-sm text-gray-700 mt-1">${escapeHtml(w.meaning)}</p>${w.note ? `<p class="text-xs text-gray-500 mt-1">📝 ${escapeHtml(w.note)}</p>` : ''}</div><div class="flex flex-col items-end gap-2 shrink-0"><button onclick="toggleWordStatus('${escapeHtml(w.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${isKnown ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#1F2937] text-white'}">${isKnown ? '복습으로' : '외웠어요'}</button><button onclick="deleteWord('${escapeHtml(w.id)}')" class="text-[11px] text-gray-400 hover:text-red-500">삭제</button></div></div>`;
-      }).join('');
-    }
-
-    function buildHanziMap() {
-      const map = new Map();
-      words.forEach((w) => { const ch = getFirstChar(w.hanzi); if (!ch) return; if (!map.has(ch)) map.set(ch, []); map.get(ch).push(w); });
-      return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-    }
-    function toggleHanziOnlyMulti() { showOnlyMultiHanzi = !showOnlyMultiHanzi; document.getElementById('hanzi-multi-toggle').textContent = showOnlyMultiHanzi ? '전체 보기' : '2개 이상만 보기'; renderHanziGroups(); }
-    function toggleHanziGroup(ch) { if (expandedHanzi.has(ch)) expandedHanzi.delete(ch); else expandedHanzi.add(ch); renderHanziGroups(); }
-    document.getElementById('hanzi-search-input').addEventListener('input', renderHanziGroups);
-    function renderHanziGroups() {
-      const q = (document.getElementById('hanzi-search-input').value || '').trim().toLowerCase();
-      let groups = buildHanziMap();
-      if (showOnlyMultiHanzi) groups = groups.filter(([, l]) => l.length >= 2);
-      if (q) groups = groups.filter(([ch, l]) => ch.toLowerCase().includes(q) || l.some((w) => w.hanzi.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q)));
-      document.getElementById('hanzi-group-count').textContent = `${groups.length}글자`;
-      document.getElementById('hanzi-groups-container').innerHTML = groups.map(([ch, list]) => `<div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden"><button onclick="toggleHanziGroup('${escapeHtml(ch)}')" class="w-full px-4 py-3 flex items-center justify-between hover:bg-[#F5F6F8]"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center text-lg font-bold">${escapeHtml(ch)}</span><div class="text-left"><div class="text-sm font-semibold">앞글자 '${escapeHtml(ch)}'</div><div class="text-[11px] text-gray-500">${list.length}개의 단어</div></div></div><span class="text-gray-400">▾</span></button>${expandedHanzi.has(ch) ? `<div class="border-t border-[#E5E7EB] px-4 py-2 bg-[#FAFBFD] space-y-2">${list.map((w) => `<div class="flex items-center justify-between text-xs"><span class="font-bold">${escapeHtml(w.hanzi)}</span><span class="text-gray-600">${escapeHtml(w.meaning)}</span></div>`).join('')}</div>` : ''}</div>`).join('');
-    }
-
-    function updateFlashcardScopeDropdown() {
-      const select = document.getElementById('fc-scope-select');
-      const knownCount = words.filter((w) => w.status === 'known').length;
-      const dueCount = words.filter((w) => getWordDueStatus(w).isDue).length;
-      select.innerHTML = `<option value="all">전체 단어 (${words.length}개)</option><option value="due">오늘 복습 (${dueCount}개)</option><option value="review">복습 필요 (${words.filter((w) => w.status === 'review').length}개)</option><option value="known">외웠어요 폴더 (${knownCount}개)</option>`;
-      select.value = fcScope;
-    }
-    function setFlashcardScope(s) { fcScope = s; buildFlashcardDeck(); renderFlashcard(); }
-    function handleFlashcardScopeChange() { fcScope = document.getElementById('fc-scope-select').value; buildFlashcardDeck(); renderFlashcard(); }
-    function buildFlashcardDeck() {
-      if (fcScope === 'due') fcAllDeck = words.filter((w) => getWordDueStatus(w).isDue);
-      else if (fcScope === 'review') fcAllDeck = words.filter((w) => w.status === 'review');
-      else if (fcScope === 'known') fcAllDeck = words.filter((w) => w.status === 'known');
-      else fcAllDeck = [...words];
-      fcBatchStart = 0; fcDeck = fcAllDeck.slice(0, fcBatchSize); fcIndex = 0; fcIsFlipped = false;
-    }
-    function shuffleFlashcards() { fcAllDeck.sort(() => Math.random() - 0.5); fcBatchStart = 0; fcDeck = fcAllDeck.slice(0, fcBatchSize); fcIndex = 0; fcIsFlipped = false; renderFlashcard(); }
-    function flipCard() { if (!fcDeck.length) return; fcIsFlipped = !fcIsFlipped; document.getElementById('fc-card-inner').classList.toggle('is-flipped', fcIsFlipped); }
-    function renderFlashcardTodayCount() { document.getElementById('fc-today-cards').textContent = (logs[getTodayKey(0)] || { cards: 0 }).cards; }
-    function renderFlashcard() {
-      renderFlashcardTodayCount();
-      const empty = fcDeck.length === 0;
-      document.getElementById('fc-card-area').classList.toggle('hidden', empty);
-      document.getElementById('fc-controls').classList.toggle('hidden', empty);
-      document.getElementById('fc-progress-wrapper').classList.toggle('hidden', empty);
-      document.getElementById('fc-empty-state').classList.toggle('hidden', !empty);
-      if (empty) return;
-      const card = fcDeck[fcIndex];
-      document.getElementById('fc-card-inner').classList.toggle('is-flipped', fcIsFlipped);
-      document.getElementById('fc-front-hanzi').textContent = card.hanzi;
-      document.getElementById('fc-back-hanzi-small').textContent = card.hanzi;
-      document.getElementById('fc-back-pinyin').textContent = card.pinyin || '';
-      document.getElementById('fc-back-meaning').textContent = card.meaning;
-      const noteEl = document.getElementById('fc-back-note');
-      if (card.note) { noteEl.textContent = `📝 ${card.note}`; noteEl.classList.remove('hidden'); } else noteEl.classList.add('hidden');
-      document.getElementById('fc-progress-text').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
-      document.getElementById('fc-progress-bar').style.width = `${((fcIndex + 1) / fcDeck.length) * 100}%`;
-    }
-    function markFlashcard(status) {
-      if (!fcDeck.length) return;
-      const cur = fcDeck[fcIndex];
-      const target = words.find((w) => w.id === cur.id);
-      if (target) { if (status === 'known') { target.status = 'known'; showToast(applySrsKnown(target)); } else resetSrs(target); saveWords(); }
-      const todayLog = logs[getTodayKey(0)] || (logs[getTodayKey(0)] = { seconds: 0, cards: 0 });
-      todayLog.cards += 1; saveLogs();
-      fcIsFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); renderWords();
-    }
-    function nextFlashcard() { if (!fcDeck.length) return; fcIsFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); }
-    function prevFlashcard() { if (!fcDeck.length) return; fcIsFlipped = false; fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length; renderFlashcard(); }
-
-    function formatMinutesShort(sec) { const m = Math.floor(sec / 60); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`; }
-    function formatClock(sec) { const m = Math.floor(sec / 60); const s = sec % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
-    function updateHeaderSummary() { document.getElementById('header-today-time').textContent = formatMinutesShort((logs[getTodayKey(0)] || { seconds: 0 }).seconds); }
-    function updateTimerDisplay() { const t = formatClock(timerMode === 'countdown' ? timerRemainingSeconds : stopwatchElapsedSeconds); document.getElementById('timer-display').textContent = t; document.getElementById('mini-timer-display').textContent = t; }
-    function updateMiniTimerBar() { document.getElementById('mini-timer-bar').classList.toggle('hidden', currentTab === 'timer' || (!isTimerRunning && sessionAccumulatedSeconds === 0)); }
-    function setTimerMode(mode) { if (isTimerRunning) pauseTimer(); timerMode = mode; document.getElementById('countdown-presets').classList.toggle('hidden', mode !== 'countdown'); updateTimerDisplay(); }
-    function setPresetMinutes(m) { if (isTimerRunning) pauseTimer(); countdownPresetSeconds = m * 60; timerRemainingSeconds = countdownPresetSeconds; updateTimerDisplay(); }
-    function applyCustomMinutes() { const m = parseInt(document.getElementById('custom-minutes-input').value, 10); if (m >= 1 && m <= 180) setPresetMinutes(m); }
-    function startTimer() {
-      if (isTimerRunning) return; isTimerRunning = true; document.getElementById('timer-toggle-btn').textContent = '일시정지';
-      timerInterval = setInterval(() => {
-        sessionAccumulatedSeconds += 1;
-        const todayLog = logs[getTodayKey(0)] || (logs[getTodayKey(0)] = { seconds: 0, cards: 0 });
-        todayLog.seconds += 1; saveLogs(); updateHeaderSummary();
-        petState.totalStudySecondsTracked = (petState.totalStudySecondsTracked || 0) + 1;
-        if (petState.totalStudySecondsTracked % 600 === 0) {
-          petState.coins = (petState.coins || 0) + 1;
-          savePetState();
-          renderPetUI('10분 공부 달성! 밥 1개를 받았어요 🍚');
-        }
-        if (timerMode === 'countdown') { timerRemainingSeconds = Math.max(0, timerRemainingSeconds - 1); if (timerRemainingSeconds === 0) pauseTimer(); }
-        else stopwatchElapsedSeconds += 1;
-        updateTimerDisplay();
-      }, 1000);
-      updateMiniTimerBar();
-    }
-    function pauseTimer() { isTimerRunning = false; clearInterval(timerInterval); document.getElementById('timer-toggle-btn').textContent = '시작'; updateMiniTimerBar(); }
-    function toggleTimer() { isTimerRunning ? pauseTimer() : startTimer(); }
-    function resetTimer() { pauseTimer(); sessionAccumulatedSeconds = 0; timerRemainingSeconds = countdownPresetSeconds; stopwatchElapsedSeconds = 0; updateTimerDisplay(); updateMiniTimerBar(); }
-    function completeStudySession() { resetTimer(); renderStats(); showToast('세션을 초기화했습니다.'); }
-
-    function renderPetUI(msg) {
-      document.getElementById('pet-emoji').innerHTML = getPetSvg('cat', petState.level || 1);
-      document.getElementById('pet-choice-cat').innerHTML = getPetSvg('cat', petState.level || 1);
-      document.getElementById('pet-name-display').textContent = petState.name || '애옹이';
-      document.getElementById('pet-species-label').textContent = `${getPetStageLabel(petState.level || 1)} 고양이`;
-      document.getElementById('pet-level-badge').textContent = `Lv.${petState.level}`;
-      document.getElementById('pet-coins').textContent = petState.coins;
-      const hunger = Math.max(0, Math.min(100, petState.hunger ?? 70));
-      const mood = Math.max(0, Math.min(100, petState.mood ?? 80));
-      const exp = Math.max(0, Math.min(100, petState.exp ?? 20));
-      document.getElementById('pet-hunger-bar').style.width = `${hunger}%`;
-      document.getElementById('pet-hunger-val').textContent = `${hunger}%`;
-      document.getElementById('pet-mood-bar').style.width = `${mood}%`;
-      document.getElementById('pet-mood-val').textContent = `${mood}%`;
-      document.getElementById('pet-exp-bar').style.width = `${exp}%`;
-      document.getElementById('pet-exp-val').textContent = `${exp}%`;
-      if (msg) document.getElementById('pet-status-msg').textContent = msg;
-    }
-    function feedPet() {
-      if (petState.coins < 1) { showToast('밥이 부족해요!'); return; }
-      petState.coins -= 1;
-      petState.hunger = Math.min(100, (petState.hunger || 0) + 20);
-      petState.exp = (petState.exp || 0) + 15;
-      if (petState.exp >= 100) { petState.exp -= 100; petState.level += 1; }
-      savePetState();
-      renderPetUI('냠냠! 맛있어요 😋');
-    }
-    function openPetSettingsModal() { document.getElementById('pet-name-input').value = petState.name; document.getElementById('pet-settings-modal').classList.remove('hidden'); }
-    function closePetSettingsModal() { document.getElementById('pet-settings-modal').classList.add('hidden'); }
-    function savePetSettings() { petState.name = document.getElementById('pet-name-input').value.trim() || '애옹이'; savePetState(); renderPetUI(); closePetSettingsModal(); }
-    function playWithPet() { if (words.length < 4) { showToast('단어가 4개 이상이면 퀴즈가 열려요!'); return; } openPetQuiz(); }
-    function openPetQuiz() {
-      const ans = words[Math.floor(Math.random() * words.length)];
-      const opts = [ans, ...words.filter((w) => w.id !== ans.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
-      currentPetQuizAnswer = ans; petQuizAnswered = false;
-      document.getElementById('pet-quiz-question').textContent = ans.meaning;
-      document.getElementById('pet-quiz-feedback').classList.add('hidden');
-      document.getElementById('pet-quiz-options').innerHTML = opts.map((o) => `<button onclick="submitPetQuizAnswer('${o.id}')" class="py-3 rounded-2xl bg-white border border-[#E5E7EB] font-bold">${escapeHtml(o.hanzi)}</button>`).join('');
-      document.getElementById('pet-quiz-modal').classList.remove('hidden');
-    }
-    function submitPetQuizAnswer(id) {
-      if (petQuizAnswered) return; petQuizAnswered = true;
-      const fb = document.getElementById('pet-quiz-feedback');
-      fb.classList.remove('hidden');
-      if (id === currentPetQuizAnswer.id) {
-        fb.textContent = `정답! '${currentPetQuizAnswer.hanzi}' 🎉`;
-        petState.mood = Math.min(100, (petState.mood || 0) + 10);
-        petState.exp = (petState.exp || 0) + 5;
-        if (petState.exp >= 100) { petState.exp -= 100; petState.level += 1; }
-        savePetState();
-        renderPetUI('퀴즈 정답! 기분이 좋아졌어요 🎵');
-      } else {
-        fb.textContent = `정답은 '${currentPetQuizAnswer.hanzi}'예요.`;
+    (function boot() {
+      const savedUrl = localStorage.getItem(LS_URL);
+      const savedKey = localStorage.getItem(LS_KEY);
+      if (savedUrl) document.getElementById("sb-url").value = savedUrl;
+      if (savedKey) {
+        document.getElementById("sb-key").value = savedKey;
+        initSupabase();
       }
-    }
-    function closePetQuizModal() { document.getElementById('pet-quiz-modal').classList.add('hidden'); }
-
-    function renderWeeklyChart() {
-      const chart = document.getElementById('weekly-chart');
-      const totalLabel = document.getElementById('weekly-total-label');
-      if (!chart) return;
-      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-      const days = [];
-      let totalSec = 0;
-      for (let i = -6; i <= 0; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() + i);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const sec = (logs[key] || { seconds: 0 }).seconds || 0;
-        totalSec += sec;
-        days.push({ label: i === 0 ? '오늘' : dayNames[d.getDay()], sec, min: Math.floor(sec / 60), isToday: i === 0 });
-      }
-      const maxSec = Math.max(60, ...days.map((x) => x.sec));
-      if (totalLabel) totalLabel.textContent = `주간 총 ${formatMinutesShort(totalSec)}`;
-      chart.innerHTML = days.map((x) => {
-        const h = x.sec > 0 ? Math.max(12, Math.round((x.sec / maxSec) * 84)) : 6;
-        return `<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-          <span class="text-[10px] text-gray-400 tabular-nums">${x.min > 0 ? x.min + 'm' : ''}</span>
-          <div class="w-full max-w-[26px] rounded-t-lg transition-all duration-300 ${x.isToday ? 'bg-[#2563EB]' : 'bg-[#E5E7EB]'}" style="height:${h}px"></div>
-          <span class="text-[10px] ${x.isToday ? 'font-bold text-[#111827]' : 'text-gray-400'}">${x.label}</span>
-        </div>`;
-      }).join('');
-    }
-
-    function changeCalendarMonth(d) { calMonth += d; if (calMonth < 0) { calMonth = 11; calYear -= 1; } else if (calMonth > 11) { calMonth = 0; calYear += 1; } renderCalendar(); }
-    function goToTodayCalendar() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); calSelectedDateKey = getTodayKey(0); renderCalendar(); }
-    function selectCalendarDate(k) { calSelectedDateKey = k; renderCalendar(); }
-    function renderCalendar() {
-      document.getElementById('calendar-month-title').textContent = `${calYear}년 ${calMonth + 1}월`;
-      const firstDay = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      let html = Array(firstDay).fill('<div></div>').join('');
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const active = key === calSelectedDateKey;
-        const hasLog = logs[key] && (logs[key].seconds > 0 || logs[key].cards > 0);
-        html += `<button onclick="selectCalendarDate('${key}')" class="h-9 rounded-xl text-xs font-medium relative ${active ? 'bg-[#1F2937] text-white font-bold' : hasLog ? 'bg-blue-50 text-[#2563EB]' : 'hover:bg-[#F5F6F8]'}">${d}</button>`;
-      }
-      document.getElementById('calendar-grid').innerHTML = html;
-      const sel = logs[calSelectedDateKey];
-      document.getElementById('cal-detail-date').textContent = calSelectedDateKey;
-      document.getElementById('cal-detail-summary').textContent = sel ? `${formatMinutesShort(sel.seconds)} · 카드 ${sel.cards}장` : '기록 없음';
-    }
-
-    function renderStats() {
-      const todayLog = logs[getTodayKey(0)] || { seconds: 0, cards: 0 };
-      document.getElementById('stat-today-time').textContent = formatMinutesShort(todayLog.seconds);
-      document.getElementById('stat-today-cards').textContent = `${todayLog.cards}장`;
-      document.getElementById('stat-total-words').textContent = `${words.length}개`;
-      renderWeeklyChart();
-      renderCalendar();
-    }
-
-    async function initApp() {
-      loadData();
-      try { logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || 'null') || createDefaultLogs(); } catch (e) { logs = createDefaultLogs(); }
-      const sb = getSupabaseClient();
-      if (sb) {
-        const { data } = await sb.auth.getSession();
-        const u = data?.session?.user;
-        if (u) {
-          supabaseUser = { id: u.id, email: u.email, nickname: u.user_metadata?.nickname || u.email.split('@')[0] };
-          await syncPullFromSupabase();
-        }
-      }
-      renderAuthUI(); applyLanguageUI(); updateHeaderSummary(); renderWords(); renderHanziGroups(); updateFlashcardScopeDropdown(); buildFlashcardDeck(); renderFlashcard(); updateTimerDisplay(); renderPetUI(); renderStats();
-    }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
-    else initApp();
+    })();
   </script>
 </body>
 </html>
