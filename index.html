@@ -162,6 +162,7 @@
           </div>
         </div>
         <div id="word-list-container" class="space-y-2.5"></div>
+        <div id="word-pagination" class="flex items-center justify-between pt-2 text-xs"></div>
       </section>
 
       <section id="tab-hanzi" class="hidden space-y-4 animate-fade-in">
@@ -433,7 +434,7 @@
     };
     let petState = { species: 'cat', name: '애옹이', level: 1, exp: 20, hunger: 70, mood: 80, coins: 2, totalStudySecondsTracked: 0 };
     let activeLang = 'zh', wordsZh = [], wordsEn = [], wordsKo = [], words = [], logs = {};
-    let currentTab = 'words', currentWordFilter = 'all', expandedHanzi = new Set(['爱', '好']), showOnlyMultiHanzi = false, expandedWordIds = new Set();
+    let currentTab = 'words', currentWordFilter = 'all', currentWordPage = 1, WORDS_PER_PAGE = 10, expandedHanzi = new Set(['爱', '好']), showOnlyMultiHanzi = false, expandedWordIds = new Set();
     let fcScope = 'all', fcAllDeck = [], fcDeck = [], fcBatchSize = 10, fcBatchStart = 0, fcIndex = 0, fcIsFlipped = false;
     let timerMode = 'countdown', countdownPresetSeconds = 1500, timerRemainingSeconds = 1500, stopwatchElapsedSeconds = 0, sessionAccumulatedSeconds = 0, timerInterval = null, isTimerRunning = false;
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), calSelectedDateKey = '', confirmModalAction = null;
@@ -590,6 +591,7 @@
     function switchLanguage(lang) {
       activeLang = lang; localStorage.setItem(STORAGE_KEYS.LANG, lang);
       words = lang === 'en' ? wordsEn : lang === 'ko' ? wordsKo : wordsZh;
+      currentWordPage = 1;
       applyLanguageUI(); renderAll();
     }
     function applyLanguageUI() {
@@ -642,6 +644,7 @@
       if (!hanzi || !meaning) return;
       const isDup = checkDuplicateWord(hanzi);
       words.unshift({ id: 'w_' + Date.now(), hanzi, pinyin, meaning, note, status: 'review', srsStage: 0 });
+      currentWordPage = 1;
       saveWords();
       e.target.reset();
       updateDuplicateUI();
@@ -652,8 +655,8 @@
         showToast(`'${hanzi}' 저장 완료!`);
       }
     });
-    document.getElementById('word-search-input').addEventListener('input', renderWords);
-    function setWordFilter(f) { currentWordFilter = f; renderWords(); }
+    document.getElementById('word-search-input').addEventListener('input', () => { currentWordPage = 1; renderWords(); });
+    function setWordFilter(f) { currentWordFilter = f; currentWordPage = 1; renderWords(); }
     function toggleWordStatus(id) { const w = words.find(x => x.id === id); if (!w) return; if (w.status === 'known') resetSrs(w); else { w.status = 'known'; applySrsKnown(w); } saveWords(); renderAll(); }
     function deleteWord(id) { openConfirmModal('단어 삭제', '삭제할까요?', () => { words = words.filter(x => x.id !== id); saveWords(); renderAll(); }); }
     function openEditWordModal(id) { const w = words.find(x => x.id === id); if (!w) return; document.getElementById('edit-word-id').value = w.id; document.getElementById('edit-word-hanzi').value = w.hanzi; document.getElementById('edit-word-pinyin').value = w.pinyin || ''; document.getElementById('edit-word-meaning').value = w.meaning; document.getElementById('edit-word-note').value = w.note || ''; document.getElementById('edit-word-modal').classList.remove('hidden'); }
@@ -678,8 +681,13 @@
         if (currentWordFilter === 'known' && w.status !== 'known') return false;
         return !q || w.hanzi.toLowerCase().includes(q) || (w.pinyin||'').toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
       });
-      document.getElementById('word-count-label').textContent = `총 ${list.length}개`;
-      document.getElementById('word-list-container').innerHTML = list.map(w => {
+      const totalPages = Math.max(1, Math.ceil(list.length / WORDS_PER_PAGE));
+      if (currentWordPage > totalPages) currentWordPage = totalPages;
+      if (currentWordPage < 1) currentWordPage = 1;
+      const startIdx = (currentWordPage - 1) * WORDS_PER_PAGE;
+      const pageList = list.slice(startIdx, startIdx + WORDS_PER_PAGE);
+      document.getElementById('word-count-label').textContent = `총 ${list.length}개 (${currentWordPage}/${totalPages}p)`;
+      document.getElementById('word-list-container').innerHTML = pageList.map(w => {
         const isOpen = expandedWordIds.has(w.id);
         const noteText = (w.note || '').trim();
         const isDup = (dupCounts.get((w.hanzi || '').trim().toLowerCase()) || 0) > 1;
@@ -705,6 +713,33 @@
           </div>
         </div>`;
       }).join('');
+      const pagEl = document.getElementById('word-pagination');
+      if (pagEl) {
+        if (list.length <= WORDS_PER_PAGE) {
+          pagEl.innerHTML = '';
+        } else {
+          pagEl.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <button onclick="setWordPage(1)" ${currentWordPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] font-medium ${currentWordPage <= 1 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white text-[#111827] hover:bg-[#F5F6F8]'}">«</button>
+              <button onclick="setWordPage(${currentWordPage - 1})" ${currentWordPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-[#E5E7EB] font-medium ${currentWordPage <= 1 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white text-[#111827] hover:bg-[#F5F6F8]'}">← 이전</button>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-gray-600 tabular-nums">
+              <input type="number" min="1" max="${totalPages}" value="${currentWordPage}" onkeydown="if(event.key==='Enter'){setWordPage(parseInt(this.value,10)||1)}" onchange="setWordPage(parseInt(this.value,10)||1)" class="w-14 px-2 py-1 rounded-lg border border-[#E5E7EB] bg-white text-center font-semibold text-[#111827]" aria-label="페이지 번호" />
+              <span>/ ${totalPages}페이지</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setWordPage(${currentWordPage + 1})" ${currentWordPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-[#E5E7EB] font-medium ${currentWordPage >= totalPages ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white text-[#111827] hover:bg-[#F5F6F8]'}">다음 →</button>
+              <button onclick="setWordPage(${totalPages})" ${currentWordPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] font-medium ${currentWordPage >= totalPages ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white text-[#111827] hover:bg-[#F5F6F8]'}">»</button>
+            </div>
+          `;
+        }
+      }
+    }
+    function setWordPage(p) {
+      const nextPage = Math.max(1, parseInt(p, 10) || 1);
+      currentWordPage = nextPage;
+      renderWords();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function buildHanziMap() { const m = new Map(); words.forEach(w => { const c = getFirstChar(w.hanzi); if (!c) return; if (!m.has(c)) m.set(c, []); m.get(c).push(w); }); return Array.from(m.entries()).sort((a,b) => b[1].length - a[1].length); }
     function toggleHanziOnlyMulti() { showOnlyMultiHanzi = !showOnlyMultiHanzi; renderHanziGroups(); }
