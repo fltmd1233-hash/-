@@ -432,7 +432,7 @@
     };
     let petState = { species: 'cat', name: '애옹이', level: 1, exp: 20, hunger: 70, mood: 80, coins: 2, totalStudySecondsTracked: 0 };
     let activeLang = 'zh', wordsZh = [], wordsEn = [], wordsKo = [], words = [], logs = {};
-    let currentTab = 'words', currentWordFilter = 'all', expandedHanzi = new Set(['爱', '好']), showOnlyMultiHanzi = false;
+    let currentTab = 'words', currentWordFilter = 'all', expandedHanzi = new Set(['爱', '好']), showOnlyMultiHanzi = false, expandedWordIds = new Set();
     let fcScope = 'all', fcAllDeck = [], fcDeck = [], fcBatchSize = 10, fcBatchStart = 0, fcIndex = 0, fcIsFlipped = false;
     let timerMode = 'countdown', countdownPresetSeconds = 1500, timerRemainingSeconds = 1500, stopwatchElapsedSeconds = 0, sessionAccumulatedSeconds = 0, timerInterval = null, isTimerRunning = false;
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), calSelectedDateKey = '', confirmModalAction = null;
@@ -626,6 +626,11 @@
     function closeEditWordModal() { document.getElementById('edit-word-modal').classList.add('hidden'); }
     function saveEditedWord(e) { e.preventDefault(); const id = document.getElementById('edit-word-id').value, idx = words.findIndex(x => x.id === id); if (idx < 0) return; words[idx] = { ...words[idx], hanzi: document.getElementById('edit-word-hanzi').value.trim(), pinyin: document.getElementById('edit-word-pinyin').value.trim(), meaning: document.getElementById('edit-word-meaning').value.trim(), note: document.getElementById('edit-word-note').value.trim() }; saveWords(); closeEditWordModal(); renderAll(); }
 
+    function toggleWordNote(id) {
+      if (expandedWordIds.has(id)) expandedWordIds.delete(id);
+      else expandedWordIds.add(id);
+      renderWords();
+    }
     function renderWords() {
       const q = document.getElementById('word-search-input').value.trim().toLowerCase();
       const list = words.filter(w => {
@@ -635,17 +640,30 @@
         return !q || w.hanzi.toLowerCase().includes(q) || (w.pinyin||'').toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
       });
       document.getElementById('word-count-label').textContent = `총 ${list.length}개`;
-      document.getElementById('word-list-container').innerHTML = list.map(w => `
+      document.getElementById('word-list-container').innerHTML = list.map(w => {
+        const isOpen = expandedWordIds.has(w.id);
+        const noteText = (w.note || '').trim();
+        return `
         <div class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2"><span class="text-lg font-bold hanzi-font">${escapeHtml(w.hanzi)}</span><span class="text-xs text-[#2563EB]">${escapeHtml(w.pinyin||'')}</span></div>
+          <div class="flex-1 min-w-0 cursor-pointer select-none" onclick="toggleWordNote('${w.id}')">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-lg font-bold hanzi-font">${escapeHtml(w.hanzi)}</span>
+              <span class="text-xs text-[#2563EB]">${escapeHtml(w.pinyin||'')}</span>
+              ${noteText ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-medium">비고</span>' : ''}
+            </div>
             <p class="text-sm text-gray-700 mt-1">${escapeHtml(w.meaning)}</p>
+            ${isOpen ? `
+              <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#F5F6F8] border border-[#E5E7EB] text-xs text-gray-600 whitespace-pre-wrap">
+                ${noteText ? escapeHtml(noteText) : '<span class="text-gray-400">등록된 비고가 없습니다.</span>'}
+              </div>
+            ` : ''}
           </div>
-          <div class="flex flex-col items-end gap-1.5">
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
             <button onclick="toggleWordStatus('${w.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${w.status==='known'?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-[#1F2937] text-white'}">${w.status==='known'?'외움':'외웠어요'}</button>
             <div class="flex gap-2 text-[11px]"><button onclick="openEditWordModal('${w.id}')" class="text-[#2563EB]">수정</button><button onclick="deleteWord('${w.id}')" class="text-gray-400">삭제</button></div>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
     function buildHanziMap() { const m = new Map(); words.forEach(w => { const c = getFirstChar(w.hanzi); if (!c) return; if (!m.has(c)) m.set(c, []); m.get(c).push(w); }); return Array.from(m.entries()).sort((a,b) => b[1].length - a[1].length); }
     function toggleHanziOnlyMulti() { showOnlyMultiHanzi = !showOnlyMultiHanzi; renderHanziGroups(); }
@@ -679,6 +697,12 @@
       document.getElementById('fc-back-hanzi-small').textContent = c.hanzi;
       document.getElementById('fc-back-pinyin').textContent = c.pinyin || '';
       document.getElementById('fc-back-meaning').textContent = c.meaning;
+      const noteEl = document.getElementById('fc-back-note');
+      if (noteEl) {
+        const noteText = (c.note || '').trim();
+        if (noteText) { noteEl.textContent = noteText; noteEl.classList.remove('hidden'); }
+        else { noteEl.textContent = ''; noteEl.classList.add('hidden'); }
+      }
       document.getElementById('fc-progress-text').textContent = `${(fcIndex%fcDeck.length)+1} / ${fcDeck.length}`;
     }
     function markFlashcard(st) { const c = fcDeck[fcIndex]; if (!c) return; const w = words.find(x=>x.id===c.id); if (w) { w.status = st; if (st==='known') applySrsKnown(w); saveWords(); } logs[getTodayKey(0)] = { seconds: (logs[getTodayKey(0)]?.seconds||0), cards: (logs[getTodayKey(0)]?.cards||0)+1 }; saveLogs(); nextFlashcard(); }
