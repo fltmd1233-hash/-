@@ -145,6 +145,7 @@
               <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1F2937] text-white text-sm font-semibold hover:bg-black transition whitespace-nowrap">저장</button>
             </div>
             <input type="text" id="input-note" placeholder="비고 / 예문 (선택)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]" />
+            <p id="duplicate-warning" class="hidden text-xs font-semibold text-[#DC2626] px-1">이미 등록된 중복 단어입니다!</p>
           </form>
         </div>
 
@@ -603,7 +604,31 @@
       ['zh','en','ko'].forEach(l => document.getElementById(`lang-btn-${l}`).className = l === activeLang ? 'py-1.5 rounded-xl text-xs font-semibold bg-white text-[#111827] shadow-sm' : 'py-1.5 rounded-xl text-xs font-medium text-gray-500');
     }
 
+    function checkDuplicateWord(val) {
+      const normalized = (val || '').trim().toLowerCase();
+      if (!normalized) return false;
+      return words.some(w => (w.hanzi || '').trim().toLowerCase() === normalized);
+    }
+    function updateDuplicateUI() {
+      const inputEl = document.getElementById('input-hanzi');
+      const warnEl = document.getElementById('duplicate-warning');
+      if (!inputEl || !warnEl) return;
+      const val = inputEl.value.trim();
+      const isDup = checkDuplicateWord(val);
+      if (isDup) {
+        inputEl.classList.add('border-[#DC2626]', 'text-[#DC2626]', 'bg-red-50', 'focus:border-[#DC2626]', 'focus:ring-red-200');
+        inputEl.classList.remove('border-[#E5E7EB]', 'bg-white');
+        warnEl.textContent = `'${val}'은(는) 이미 등록된 중복 단어입니다!`;
+        warnEl.classList.remove('hidden');
+      } else {
+        inputEl.classList.remove('border-[#DC2626]', 'text-[#DC2626]', 'bg-red-50', 'focus:border-[#DC2626]', 'focus:ring-red-200');
+        inputEl.classList.add('border-[#E5E7EB]', 'bg-white');
+        warnEl.classList.add('hidden');
+      }
+      return isDup;
+    }
     document.getElementById('input-hanzi').addEventListener('input', e => {
+      updateDuplicateUI();
       if (activeLang !== 'zh') return;
       const v = e.target.value.trim();
       if (v && window.pinyinPro) try { document.getElementById('input-pinyin').value = window.pinyinPro.pinyin(v, { toneType: 'symbol', type: 'string' }); } catch {}
@@ -615,8 +640,17 @@
       const meaning = document.getElementById('input-meaning').value.trim();
       const note = document.getElementById('input-note').value.trim();
       if (!hanzi || !meaning) return;
+      const isDup = checkDuplicateWord(hanzi);
       words.unshift({ id: 'w_' + Date.now(), hanzi, pinyin, meaning, note, status: 'review', srsStage: 0 });
-      saveWords(); e.target.reset(); renderAll(); showToast(`'${hanzi}' 저장 완료!`);
+      saveWords();
+      e.target.reset();
+      updateDuplicateUI();
+      renderAll();
+      if (isDup) {
+        showToast(`중복 단어 '${hanzi}'이(가) 추가되었습니다 (빨간색 표시)`);
+      } else {
+        showToast(`'${hanzi}' 저장 완료!`);
+      }
     });
     document.getElementById('word-search-input').addEventListener('input', renderWords);
     function setWordFilter(f) { currentWordFilter = f; renderWords(); }
@@ -633,6 +667,11 @@
     }
     function renderWords() {
       const q = document.getElementById('word-search-input').value.trim().toLowerCase();
+      const dupCounts = new Map();
+      words.forEach(w => {
+        const key = (w.hanzi || '').trim().toLowerCase();
+        if (key) dupCounts.set(key, (dupCounts.get(key) || 0) + 1);
+      });
       const list = words.filter(w => {
         if (currentWordFilter === 'due' && !getWordDueStatus(w).isDue) return false;
         if (currentWordFilter === 'review' && w.status !== 'review') return false;
@@ -643,12 +682,14 @@
       document.getElementById('word-list-container').innerHTML = list.map(w => {
         const isOpen = expandedWordIds.has(w.id);
         const noteText = (w.note || '').trim();
+        const isDup = (dupCounts.get((w.hanzi || '').trim().toLowerCase()) || 0) > 1;
         return `
-        <div class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] flex items-start justify-between gap-3">
+        <div class="${isDup ? 'bg-red-50 border-[#DC2626]' : 'bg-white border-[#E5E7EB]'} rounded-2xl p-3.5 border flex items-start justify-between gap-3">
           <div class="flex-1 min-w-0 cursor-pointer select-none" onclick="toggleWordNote('${w.id}')">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-lg font-bold hanzi-font">${escapeHtml(w.hanzi)}</span>
+              <span class="text-lg font-bold hanzi-font ${isDup ? 'text-[#DC2626]' : ''}">${escapeHtml(w.hanzi)}</span>
               <span class="text-xs text-[#2563EB]">${escapeHtml(w.pinyin||'')}</span>
+              ${isDup ? '<span class="px-1.5 py-0.5 rounded-md bg-red-100 text-[#DC2626] border border-red-300 text-[10px] font-semibold">중복</span>' : ''}
               ${noteText ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-medium">비고</span>' : ''}
             </div>
             <p class="text-sm text-gray-700 mt-1">${escapeHtml(w.meaning)}</p>
